@@ -318,18 +318,11 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
       <button class="btn ghost" onclick="clearAllOffline()">清空离线缓存</button>
     </div>
     <h3>🔒 访问口令</h3>
+    <div class="muted" id="who-display" style="margin-bottom:8px;font-weight:600;color:var(--green)">当前身份：未解锁</div>
     <div class="muted" style="margin-bottom:8px;line-height:1.6">
-      改口令只影响这台设备；想让所有扫码的人换新口令，请让管理员改平台里的默认口令。
+      每人一个专属口令，打卡记录各自独立、互不干扰。换口令或换人时，点下面重新输入。
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-      <input id="code-old" type="password" inputmode="numeric" placeholder="当前口令" style="flex:1;min-width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
-      <input id="code-new" type="password" inputmode="numeric" placeholder="新口令" style="flex:1;min-width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-      <button class="btn primary" onclick="changeCode()">修改口令</button>
-      <button class="btn ghost" onclick="resetCode()">恢复默认</button>
-    </div>
-    <div class="muted" id="code-msg" style="font-size:12px;min-height:18px"></div>
+    <button class="btn ghost" onclick="reLock()">🔑 重新输入口令</button>
     <h3>数据管理</h3>
     <button class="btn ghost" onclick="exportData()">导出学习记录</button>
     <button class="btn ghost" onclick="resetData()">清空记录</button>
@@ -351,17 +344,25 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== 访问口令门禁 =====
-   默认口令 DEFAULT_CODE 是所有扫码者共用的（改全站口令=改这里并重新推送GitHub）。
-   用户可在页面改「本机口令」，仅对当前设备生效。 */
-const DEFAULT_CODE = '6688';
-const CODE_KEY = 'eng_access_code';
-const UNLOCK_KEY = 'eng_unlocked';
+/* ===== 访问口令门禁（一人一码）=====
+   ★★★ 管理员配置区：改这里就能换口令，改完重新推送即可 ★★★
+   格式：'口令': '显示名字'
+   - 每个孩子一个独立口令，互不干扰
+   - 换某个孩子的口令 = 只改那一行，其他人不受影响
+   - 口令一旦从表里删掉/改掉，该设备下次打开会自动重新要求输入
+*/
+const CODE_TABLE = {
+  '6688': '学习者一',
+  '9527': '学习者二'
+};
+const UNLOCK_KEY = 'eng_unlocked';   // 本机记住的口令
+const WHO_KEY = 'eng_who';           // 本机记住的身份
 
-// 当前生效口令：本机改过用本机的，否则用默认
-function getCode(){ return localStorage.getItem(CODE_KEY) || DEFAULT_CODE; }
-// 是否已解锁（口令改了要重新解锁）
-function isUnlocked(){ return localStorage.getItem(UNLOCK_KEY) === getCode(); }
+// 当前口令是否有效（还在表里）
+function codeValid(c){ return !!c && Object.prototype.hasOwnProperty.call(CODE_TABLE,c); }
+function whoOf(c){ return CODE_TABLE[c] || ''; }
+// 已解锁 = 本机记住的口令仍然有效（管理员改表后自动失效）
+function isUnlocked(){ return codeValid(localStorage.getItem(UNLOCK_KEY)); }
 
 function initLock(){
   if(isUnlocked()){
@@ -370,44 +371,42 @@ function initLock(){
     document.getElementById('lock-screen').classList.add('show');
     setTimeout(()=>document.getElementById('lock-input')?.focus(),200);
   }
-  // 回车提交
   document.getElementById('lock-input')?.addEventListener('keydown',e=>{
     if(e.key==='Enter')tryUnlock();
   });
+  updateWhoDisplay();
 }
 function tryUnlock(){
   const v=(document.getElementById('lock-input').value||'').trim();
   const err=document.getElementById('lock-err');
   const box=document.getElementById('lock-box');
-  if(v===getCode()){
-    localStorage.setItem(UNLOCK_KEY,getCode());
+  if(codeValid(v)){
+    localStorage.setItem(UNLOCK_KEY,v);
+    localStorage.setItem(WHO_KEY,whoOf(v));
     document.getElementById('lock-screen').classList.remove('show');
     document.getElementById('lock-input').value='';
     err.textContent='';
+    updateWhoDisplay();
+    toast('👋 欢迎，'+whoOf(v));
   }else{
     err.textContent='口令不对，请重新输入';
     document.getElementById('lock-input').value='';
     box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
   }
 }
-function changeCode(){
-  const old=(document.getElementById('code-old').value||'').trim();
-  const nw=(document.getElementById('code-new').value||'').trim();
-  const err=document.getElementById('code-msg');
-  if(old!==getCode()){err.textContent='旧口令不对';err.style.color='var(--pink)';return;}
-  if(!nw){err.textContent='新口令不能为空';err.style.color='var(--pink)';return;}
-  localStorage.setItem(CODE_KEY,nw);
-  localStorage.setItem(UNLOCK_KEY,nw);
-  document.getElementById('code-old').value='';document.getElementById('code-new').value='';
-  err.textContent='✓ 已改为新口令，本机已解锁';err.style.color='var(--green)';
-  toast('🔒 口令已更新');
+function updateWhoDisplay(){
+  const c=localStorage.getItem(UNLOCK_KEY);
+  const el=document.getElementById('who-display');
+  if(el)el.textContent = codeValid(c) ? ('当前身份：'+whoOf(c)) : '未解锁';
 }
-function resetCode(){
-  if(!confirm('恢复为默认口令？本机口令将被清除。'))return;
-  localStorage.removeItem(CODE_KEY);
+// 重新输入口令（换人/口令失效时用）
+function reLock(){
+  if(!confirm('重新输入口令？本机将要求再次验证。'))return;
   localStorage.removeItem(UNLOCK_KEY);
-  toast('已恢复默认口令，请重新输入');
+  localStorage.removeItem(WHO_KEY);
   initLock();
+  // 切回总览
+  document.querySelector('[data-view="home"]')?.click();
 }
 
 /* ===== 资源数据（构建时注入） ===== */
