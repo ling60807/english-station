@@ -154,9 +154,36 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
   main{padding:12px 12px 80px}
   .card{padding:14px}
 }
+/* ===== 访问口令锁屏 ===== */
+.lock-screen{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#eaf2fd,#f4f7fb);display:none;align-items:center;justify-content:center;padding:20px}
+.lock-screen.show{display:flex}
+.lock-box{background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(40,70,110,.18);padding:32px 26px;width:100%;max-width:380px;text-align:center}
+.lock-icon{font-size:48px;line-height:1}
+.lock-title{font-size:20px;font-weight:800;margin:10px 0 4px;color:var(--ink)}
+.lock-sub{color:var(--sub);font-size:13px;margin-bottom:22px}
+.lock-input{width:100%;font-size:22px;text-align:center;letter-spacing:10px;padding:13px 10px;border:2px solid var(--line);border-radius:12px;outline:none;background:var(--bg)}
+.lock-input:focus{border-color:var(--blue);background:#fff}
+.lock-btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(74,134,216,.3)}
+.lock-btn:active{transform:scale(.98)}
+.lock-err{color:var(--pink);font-size:13px;min-height:22px;margin-top:10px;font-weight:600}
+.lock-foot{margin-top:18px;font-size:11px;color:var(--sub);line-height:1.6}
+.lock-box.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
+<!-- 访问口令锁屏：未输入正确口令时遮挡全部内容 -->
+<div class="lock-screen show" id="lock-screen">
+  <div class="lock-box" id="lock-box">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">英语跃迁站</div>
+    <div class="lock-sub">请输入学习口令，进入后即可打卡学习</div>
+    <input class="lock-input" id="lock-input" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
+    <div class="lock-err" id="lock-err"></div>
+    <button class="lock-btn" onclick="tryUnlock()">进入学习</button>
+    <div class="lock-foot">口令由家长提供，请勿转发给他人<br>输入一次后，本设备会自动记住</div>
+  </div>
+</div>
 <header>
   <div class="logo"><span class="sprout">🌱</span>英语跃迁站</div>
   <span class="net-dot" id="net-dot">🟢 在线</span>
@@ -290,6 +317,19 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
       <button class="btn ghost" onclick="refreshCacheStatus();toast('已刷新缓存状态')">刷新缓存状态</button>
       <button class="btn ghost" onclick="clearAllOffline()">清空离线缓存</button>
     </div>
+    <h3>🔒 访问口令</h3>
+    <div class="muted" style="margin-bottom:8px;line-height:1.6">
+      改口令只影响这台设备；想让所有扫码的人换新口令，请让管理员改平台里的默认口令。
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <input id="code-old" type="password" inputmode="numeric" placeholder="当前口令" style="flex:1;min-width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
+      <input id="code-new" type="password" inputmode="numeric" placeholder="新口令" style="flex:1;min-width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <button class="btn primary" onclick="changeCode()">修改口令</button>
+      <button class="btn ghost" onclick="resetCode()">恢复默认</button>
+    </div>
+    <div class="muted" id="code-msg" style="font-size:12px;min-height:18px"></div>
     <h3>数据管理</h3>
     <button class="btn ghost" onclick="exportData()">导出学习记录</button>
     <button class="btn ghost" onclick="resetData()">清空记录</button>
@@ -311,6 +351,65 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ===== 访问口令门禁 =====
+   默认口令 DEFAULT_CODE 是所有扫码者共用的（改全站口令=改这里并重新推送GitHub）。
+   用户可在页面改「本机口令」，仅对当前设备生效。 */
+const DEFAULT_CODE = '6688';
+const CODE_KEY = 'eng_access_code';
+const UNLOCK_KEY = 'eng_unlocked';
+
+// 当前生效口令：本机改过用本机的，否则用默认
+function getCode(){ return localStorage.getItem(CODE_KEY) || DEFAULT_CODE; }
+// 是否已解锁（口令改了要重新解锁）
+function isUnlocked(){ return localStorage.getItem(UNLOCK_KEY) === getCode(); }
+
+function initLock(){
+  if(isUnlocked()){
+    document.getElementById('lock-screen').classList.remove('show');
+  }else{
+    document.getElementById('lock-screen').classList.add('show');
+    setTimeout(()=>document.getElementById('lock-input')?.focus(),200);
+  }
+  // 回车提交
+  document.getElementById('lock-input')?.addEventListener('keydown',e=>{
+    if(e.key==='Enter')tryUnlock();
+  });
+}
+function tryUnlock(){
+  const v=(document.getElementById('lock-input').value||'').trim();
+  const err=document.getElementById('lock-err');
+  const box=document.getElementById('lock-box');
+  if(v===getCode()){
+    localStorage.setItem(UNLOCK_KEY,getCode());
+    document.getElementById('lock-screen').classList.remove('show');
+    document.getElementById('lock-input').value='';
+    err.textContent='';
+  }else{
+    err.textContent='口令不对，请重新输入';
+    document.getElementById('lock-input').value='';
+    box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
+  }
+}
+function changeCode(){
+  const old=(document.getElementById('code-old').value||'').trim();
+  const nw=(document.getElementById('code-new').value||'').trim();
+  const err=document.getElementById('code-msg');
+  if(old!==getCode()){err.textContent='旧口令不对';err.style.color='var(--pink)';return;}
+  if(!nw){err.textContent='新口令不能为空';err.style.color='var(--pink)';return;}
+  localStorage.setItem(CODE_KEY,nw);
+  localStorage.setItem(UNLOCK_KEY,nw);
+  document.getElementById('code-old').value='';document.getElementById('code-new').value='';
+  err.textContent='✓ 已改为新口令，本机已解锁';err.style.color='var(--green)';
+  toast('🔒 口令已更新');
+}
+function resetCode(){
+  if(!confirm('恢复为默认口令？本机口令将被清除。'))return;
+  localStorage.removeItem(CODE_KEY);
+  localStorage.removeItem(UNLOCK_KEY);
+  toast('已恢复默认口令，请重新输入');
+  initLock();
+}
+
 /* ===== 资源数据（构建时注入） ===== */
 const DATA = /*__DATA__*/;
 
@@ -613,6 +712,7 @@ function resetData(){if(confirm('确定清空全部学习记录？此操作不�
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer();});
 renderAll();
 initPWA();
+initLock();
 </script>
 </body>
 </html>
