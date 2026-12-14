@@ -5,7 +5,7 @@
 cd "$(dirname "$0")" || exit 1
 set -e
 
-REPO_URL="https://github.com/${GITHUB_USER:-REPLACE_ME}/english-station.git"
+GITHUB_USER="${GITHUB_USER:-ling60807}"
 PY=/Users/lingmeng2008/.workbuddy/binaries/python/versions/3.13.12/bin/python3
 
 echo "🌱 英语跃迁站 · 推送到 GitHub"
@@ -23,12 +23,6 @@ if [ -z "$TOKEN" ]; then
   echo "  2) 或设环境变量：export GITHUB_TOKEN=你的token"
   echo ""
   echo "token 生成地址：https://github.com/settings/tokens （勾 repo 权限）"
-  exit 1
-fi
-
-if [ "${GITHUB_USER:-REPLACE_ME}" = "REPLACE_ME" ]; then
-  echo "✗ 请先设置你的 GitHub 用户名：export GITHUB_USER=你的用户名"
-  echo "  或编辑本脚本第 8 行的 GITHUB_USER 默认值"
   exit 1
 fi
 
