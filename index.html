@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a86d8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>英语跃迁站 · 小升初英语学习平台</title>
+<style>
+:root{
+  --bg:#f4f7fb; --card:#fff; --ink:#26364d; --sub:#687a92; --line:#e2e9f2;
+  --blue:#4a86d8; --blue-l:#e8f1fd; --green:#3fa96b; --green-l:#e7f6ee;
+  --orange:#e5943c; --orange-l:#fdf0e2; --purple:#8b6fd4; --purple-l:#f0ebfb;
+  --pink:#d96f93; --pink-l:#fbeaf0; --gold:#e8b13a;
+  --shadow:0 2px 12px rgba(40,70,110,.08); --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* 顶部 */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:18px;font-weight:800;color:var(--blue);letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.logo .sprout{font-size:20px}
+.coin{margin-left:auto;background:linear-gradient(135deg,#ffd870,#f5a623);color:#fff;padding:5px 12px;border-radius:20px;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(245,166,35,.3)}
+nav{display:flex;gap:4px;width:100%;overflow-x:auto;padding-bottom:2px}
+nav button{border:0;background:transparent;color:var(--sub);padding:7px 14px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap;transition:.15s}
+nav button.active{background:var(--blue-l);color:var(--blue)}
+
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.view{display:none}.view.active{display:block}
+
+/* 通用卡片 */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px;display:flex;align-items:center;gap:8px}
+.card h3{margin:16px 0 8px;font-size:15px;color:var(--ink)}
+.muted{color:var(--sub);font-size:13px}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700}
+.t-blue{background:var(--blue-l);color:var(--blue)}
+.t-green{background:var(--green-l);color:var(--green)}
+.t-orange{background:var(--orange-l);color:var(--orange)}
+.t-purple{background:var(--purple-l);color:var(--purple)}
+.t-pink{background:var(--pink-l);color:var(--pink)}
+
+/* 首页 hero */
+.hero{background:linear-gradient(135deg,#eaf3ff 0%,#f3eefc 100%);border-radius:var(--r);padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 6px;font-size:24px}
+.hero p{margin:4px 0;color:var(--sub)}
+.strategy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.strat{border-radius:12px;padding:14px;background:#fff;box-shadow:var(--shadow)}
+.strat.main{border-left:4px solid var(--blue)}
+.strat.sub{border-left:4px solid var(--green)}
+.strat b{display:block;margin-bottom:4px}
+.progress-bar{height:10px;background:#e8edf5;border-radius:6px;overflow:hidden;margin:6px 0}
+.progress-bar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+
+/* 统计 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat .num{font-size:26px;font-weight:800;color:var(--blue)}
+.stat .lbl{font-size:12px;color:var(--sub);margin-top:2px}
+
+/* 阶段筛选 */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:20px;font-size:13px;color:var(--sub);font-weight:600}
+.filters button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* 课程网格 */
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.lesson{background:#fff;border-radius:12px;box-shadow:var(--shadow);overflow:hidden;border-top:3px solid var(--line);transition:.15s}
+.lesson:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,70,110,.12)}
+.lesson.stage1{border-top-color:var(--green)}
+.lesson.stage2{border-top-color:var(--orange)}
+.lesson.stage3{border-top-color:var(--purple)}
+.lesson.done{background:#f7fbf8}
+.lesson-head{padding:12px;cursor:pointer}
+.lesson-head .num{font-size:17px;font-weight:800}
+.lesson-head .title{font-size:13px;color:var(--sub);margin:2px 0 6px}
+.lesson-head .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.videos{display:none;padding:0 12px 12px}
+.lesson.open .videos{display:block}
+.vlist{list-style:none;margin:0;padding:0}
+.vlist li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:13px;cursor:pointer;margin-bottom:2px}
+.vlist li:hover{background:var(--blue-l)}
+.vlist li.played{color:var(--green)}
+.vlist .vi{width:20px;text-align:center;flex-shrink:0}
+.vlist .vn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vlist .vd{font-size:11px;color:var(--sub)}
+
+/* 七上单元 */
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.unit{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:14px}
+.unit .u-label{font-size:12px;color:var(--sub)}
+.unit .u-name{font-size:16px;font-weight:800;margin:2px 0 6px}
+.unit .u-grammar{font-size:12px;color:var(--blue);background:var(--blue-l);display:inline-block;padding:2px 8px;border-radius:10px;margin-bottom:8px}
+.unit audio,.unit video{width:100%;height:34px;margin-top:4px}
+.unit .res-list{font-size:12px;color:var(--sub)}
+
+/* 攻坚表 */
+.atk-table{width:100%;border-collapse:collapse;font-size:13px}
+.atk-table th,.atk-table td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.atk-table th{background:var(--blue-l);color:var(--blue)}
+.verb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.verb-item{background:var(--pink-l);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
+.verb-item.done{background:var(--green-l);color:var(--green)}
+.verb-item b{color:var(--purple)}
+
+/* 进度 */
+.check-list{list-style:none;padding:0;margin:0}
+.check-list li{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.check-list li.done{color:var(--sub);text-decoration:line-through}
+.check-box{width:20px;height:20px;border:2px solid var(--line);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.check-list li.done .check-box{background:var(--green);border-color:var(--green);color:#fff}
+
+/* 播放器弹窗 */
+.modal{position:fixed;inset:0;background:rgba(20,30,50,.88);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal-inner{background:#fff;border-radius:14px;max-width:860px;width:100%;overflow:hidden}
+.modal-head{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.modal-head b{flex:1;font-size:15px}
+.modal-head button{border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;font-size:18px}
+.modal video{width:100%;display:block;background:#000;max-height:70vh}
+.modal-foot{padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:8px 16px;font-weight:700;font-size:14px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--sub)}
+
+/* 提示 */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:11px 22px;border-radius:24px;z-index:200;opacity:0;transition:.3s;font-size:14px;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* 离线状态 & 缓存按钮 */
+.net-dot{font-size:11px;padding:3px 8px;border-radius:12px;background:var(--green-l);color:var(--green);font-weight:700}
+.net-dot.off{background:var(--orange-l);color:var(--orange)}
+.dl-btn{border:0;background:var(--purple-l);color:var(--purple);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;flex-shrink:0;cursor:pointer}
+.dl-btn.cached{background:var(--green-l);color:var(--green)}
+.dl-btn.loading{opacity:.5}
+.cache-all-btn{border:1px solid var(--purple);background:#fff;color:var(--purple);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cache-all-btn.cached{background:var(--green-l);color:var(--green);border-color:var(--green)}
+.cache-all-btn.loading{opacity:.5}
+.offline-banner{background:linear-gradient(135deg,#fff4e6,#ffe8cc);border:1px solid #f5c98a;color:#8a5a1c;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;display:none}
+.offline-banner.show{display:block}
+
+/* 响应式 */
+@media(max-width:640px){
+  .strategy{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:20px}
+  main{padding:12px 12px 80px}
+  .card{padding:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="sprout">🌱</span>英语跃迁站</div>
+  <span class="net-dot" id="net-dot">🟢 在线</span>
+  <div class="coin" id="coin">🪙 0</div>
+  <nav>
+    <button class="active" data-view="home">🏠 总览</button>
+    <button data-view="nce">📘 新概念 73–144</button>
+    <button data-view="g7">🎧 七上教材</button>
+    <button data-view="attack">🎯 73–90 攻坚</button>
+    <button data-view="progress">📊 我的进度</button>
+  </nav>
+</header>
+
+<main>
+<div class="offline-banner" id="offline-banner">📴 当前离线中——已缓存的内容可以正常学习。想看新视频，联网后点视频旁的「⬇离线」先存下来。</div>
+<!-- ========== 总览 ========== -->
+<section class="view active" id="view-home">
+  <div class="hero">
+    <h1>小升初英语 · 双轨跃迁计划</h1>
+    <p>校内 98 分档 · 目标：把「会做题」升级为「成段输出」，提前搭好初中语法骨架</p>
+    <div class="strategy">
+      <div class="strat main">
+        <b>📘 主线 · 新概念一 73–144</b>
+        <div class="muted">语法纵深主引擎。73–81 夯实过去时，83–90 攻坚现在完成时（全新断点），91+ 拓展从句与被动。</div>
+        <div class="progress-bar"><i id="bar-nce" style="width:0%;background:var(--blue)"></i></div>
+        <div class="muted" id="lbl-nce">已通关 0 / 36 课</div>
+      </div>
+      <div class="strat sub">
+        <b>🎧 配套 · 外研七上教材</b>
+        <div class="muted">语篇、听说、写作、话题词汇。用全套音频 + 单词跟读视频，工作日阳光打卡顺带过词。</div>
+        <div class="progress-bar"><i id="bar-g7" style="width:0%;background:var(--green)"></i></div>
+        <div class="muted" id="lbl-g7">已听读 0 / 7 单元</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="s-lesson">0</div><div class="lbl">通关课次</div></div>
+    <div class="stat"><div class="num" id="s-video">0</div><div class="lbl">观看视频</div></div>
+    <div class="stat"><div class="num" id="s-verb">0</div><div class="lbl">不规则动词</div></div>
+    <div class="stat"><div class="num" id="s-check">0</div><div class="lbl">过关项目</div></div>
+  </div>
+
+  <div class="card">
+    <h2>🚀 今天做什么</h2>
+    <div id="today-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>⚠️ 三条铁律</h2>
+    <div class="muted" style="line-height:2">
+      ① <b>73–90 是地基，宁慢勿快</b>——判断过关不是"学完"，而是能用两种时态各写 3 句话。<br>
+      ② <b>since / for 暂不讲透</b>——现在完成时先只到 just / already / yet / ever / never + been to / gone to，延续性用法留到八下。<br>
+      ③ <b>工作日不加班次</b>——只把阳光打卡的词库换成七上核心词 + 不规则动词三态卡。
+    </div>
+  </div>
+</section>
+
+<!-- ========== 新概念 ========== -->
+<section class="view" id="view-nce">
+  <div class="card">
+    <h2>📘 新概念一 · 36 课课程地图</h2>
+    <div class="muted">每课 6 个视频（预习 / 单词 / 语法 / 课文 / 句型 / 拓展）。点课名展开，点视频播放。语法主题来自视频文件名。</div>
+    <div class="filters" id="nce-filters">
+      <button class="active" data-stage="all">全部 36 课</button>
+      <button data-stage="1">🟢 过去时夯实 73–81</button>
+      <button data-stage="2">🟠 完成时攻坚 83–90</button>
+      <button data-stage="3">🟣 从句拓展 91–144</button>
+    </div>
+    <div class="lesson-grid" id="lesson-grid"></div>
+  </div>
+</section>
+
+<!-- ========== 七上教材 ========== -->
+<section class="view" id="view-g7">
+  <div class="card">
+    <h2>🎧 外研版七年级上册（2024 · 孙有中主编）</h2>
+    <div class="muted">Starter + 6 单元。每个单元配音频、单词跟读视频；教材 PDF 可点开查阅。点单元名听读打卡。</div>
+    <div style="margin:12px 0">
+      <a class="btn primary" id="pdf-btn" href="教材/（根据2022年版课程标准修订）义务教育教科书·英语 七年级上册.pdf" target="_blank">📖 打开电子教材 PDF</a>
+    </div>
+    <div class="unit-grid" id="unit-grid"></div>
+  </div>
+</section>
+
+<!-- ========== 攻坚表 ========== -->
+<section class="view" id="view-attack">
+  <div class="card">
+    <h2>🎯 三阶段作战地图</h2>
+    <table class="atk-table">
+      <tr><th>阶段</th><th>课次</th><th>语法核心</th><th>过关标准</th></tr>
+      <tr><td><span class="tag t-green">一 · 夯实</span></td><td>73–81</td><td>一般过去时（不规则动词密集）、副词构成</td><td>不规则动词 30 词抽测 ≥27；过去时写 3 句</td></tr>
+      <tr><td><span class="tag t-orange">二 · 攻坚</span></td><td>83–90</td><td><b>现在完成时</b>：have/has done、been to/gone to、just/already/yet/ever/never</td><td>完成时写 3 句；口头讲清 been to 与 gone to</td></tr>
+      <tr><td><span class="tag t-purple">三 · 融合</span></td><td>复习</td><td>过去时 vs 完成时辨析（标志词对照）</td><td>时态辨析 10 题 ≥8 对</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>📝 不规则动词 30 词（点击标记，三态可自测）</h2>
+    <div class="verb-grid" id="verb-grid"></div>
+    <div class="muted" style="margin-top:10px">前 12 词中含 ima 妙库 RJ6 试卷原题：feel / see / go / begin / drive / win / take / wear，可先做摸底。</div>
+  </div>
+  <div class="card">
+    <h2>✅ 9 周过关总检</h2>
+    <ul class="check-list" id="check-list"></ul>
+  </div>
+</section>
+
+<!-- ========== 进度 ========== -->
+<section class="view" id="view-progress">
+  <div class="card">
+    <h2>📊 学习进度与勋章</h2>
+    <div class="stats">
+      <div class="stat"><div class="num" id="p-lesson">0</div><div class="lbl">通关课次</div></div>
+      <div class="stat"><div class="num" id="p-video">0</div><div class="lbl">观看视频</div></div>
+      <div class="stat"><div class="num" id="p-verb">0</div><div class="lbl">动词过关</div></div>
+      <div class="stat"><div class="num" id="p-coin">0</div><div class="lbl">学币</div></div>
+    </div>
+    <h3>勋章墙</h3>
+    <div id="badges" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+    <h3>离线缓存管理</h3>
+    <div class="muted" id="cache-info" style="margin-bottom:8px">已缓存 0 个媒体文件</div>
+    <div class="muted" style="margin-bottom:10px;line-height:1.6">
+      📥 离线看网课：在「课程地图」每课点「缓存整课」，或一键预缓存接下来一周。<br>
+      ✅ 缓存后断网也能看；🔴 未缓存的视频需联网。全部视频源已放在平台内，不依赖外网。
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn primary" onclick="cacheUpcoming(7)">📥 预缓存下一周（7课）</button>
+      <button class="btn ghost" onclick="cacheUpcoming(14)">📥 缓存两周</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" onclick="refreshCacheStatus();toast('已刷新缓存状态')">刷新缓存状态</button>
+      <button class="btn ghost" onclick="clearAllOffline()">清空离线缓存</button>
+    </div>
+    <h3>数据管理</h3>
+    <button class="btn ghost" onclick="exportData()">导出学习记录</button>
+    <button class="btn ghost" onclick="resetData()">清空记录</button>
+  </div>
+</section>
+</main>
+
+<!-- 播放器 -->
+<div class="modal" id="modal">
+  <div class="modal-inner">
+    <div class="modal-head"><b id="modal-title">视频</b><button onclick="closePlayer()">×</button></div>
+    <video id="modal-video" controls playsinline></video>
+    <div class="modal-foot">
+      <span class="muted" id="modal-tip">看完点「完成」，自动记录并奖励学币</span>
+      <button class="btn primary" style="margin-left:auto" onclick="markWatched()">✅ 完成</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 资源数据（构建时注入） ===== */
+const DATA = {"nce":[{"id":73,"start":73,"end":74,"title":"The way to King Street","stage":1,"folder":"Lesson 073-74 The way to King Street","videos":[{"file":"Lesson73&74预习.mp4","label":"① 预习","grammar":"","size":3.1,"url":"新概念网课/Lesson 073-74 The way to King Street/Lesson73&74预习.mp4"},{"file":"Lesson73语法讲解-副词句子组织的5个步骤.mp4","label":"② 语法：副词句子组织的5个步骤","grammar":"副词句子组织的5个步骤","size":76.6,"url":"新概念网课/Lesson 073-74 The way to King Street/Lesson73语法讲解-副词句子组织的5个步骤.mp4"},{"file":"Lesson73课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":43.1,"url":"新概念网课/Lesson 073-74 The way to King Street/Lesson73课文讲解.mp4"},{"file":"Lesson74单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":15.1,"url":"新概念网课/Lesson 073-74 The way to King Street/Lesson74单词句型讲解.mp4"},{"file":"Lesson73&74知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":22.0,"url":"新概念网课/Lesson 073-74 The way to King Street/Lesson73&74知识拓展.mp4"},{"file":"Lesson73单词讲解.mp4","label":"单词讲解","grammar":"","size":45.7,"url":"新概念网课/Lesson 073-74 The way to King Street/Lesson73单词讲解.mp4"}]},{"id":75,"start":75,"end":76,"title":"Uncomfortable shoes","stage":1,"folder":"Lesson 075-76 Uncomfortable shoes","videos":[{"file":"Lesson75&76预习.mp4","label":"① 预习","grammar":"","size":1.7,"url":"新概念网课/Lesson 075-76 Uncomfortable shoes/Lesson75&76预习.mp4"},{"file":"Lesson75语法讲解-动词过去式的不规则变化.mp4","label":"② 语法：动词过去式的不规则变化","grammar":"动词过去式的不规则变化","size":33.0,"url":"新概念网课/Lesson 075-76 Uncomfortable shoes/Lesson75语法讲解-动词过去式的不规则变化.mp4"},{"file":"Lesson75课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":59.2,"url":"新概念网课/Lesson 075-76 Uncomfortable shoes/Lesson75课文讲解.mp4"},{"file":"Lesson76单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":14.7,"url":"新概念网课/Lesson 075-76 Uncomfortable shoes/Lesson76单词句型讲解.mp4"},{"file":"Lesson75&76知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":9.4,"url":"新概念网课/Lesson 075-76 Uncomfortable shoes/Lesson75&76知识拓展.mp4"},{"file":"Lesson75单词讲解.mp4","label":"单词讲解","grammar":"","size":48.3,"url":"新概念网课/Lesson 075-76 Uncomfortable shoes/Lesson75单词讲解.mp4"}]},{"id":77,"start":77,"end":78,"title":"Terrible toothache","stage":1,"folder":"Lesson 077-78 Terrible toothache","videos":[{"file":"Lesson77&78预习.mp4","label":"① 预习","grammar":"","size":1.2,"url":"新概念网课/Lesson 077-78 Terrible toothache/Lesson77&78预习.mp4"},{"file":"Lesson77语法讲解-否定疑问句.mp4","label":"② 语法：否定疑问句","grammar":"否定疑问句","size":36.0,"url":"新概念网课/Lesson 077-78 Terrible toothache/Lesson77语法讲解-否定疑问句.mp4"},{"file":"Lesson77课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":33.1,"url":"新概念网课/Lesson 077-78 Terrible toothache/Lesson77课文讲解.mp4"},{"file":"Lesson78单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":7.0,"url":"新概念网课/Lesson 077-78 Terrible toothache/Lesson78单词句型讲解.mp4"},{"file":"Lesson77&78知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":11.2,"url":"新概念网课/Lesson 077-78 Terrible toothache/Lesson77&78知识拓展.mp4"},{"file":"Lesson77单词讲解.mp4","label":"单词讲解","grammar":"","size":11.1,"url":"新概念网课/Lesson 077-78 Terrible toothache/Lesson77单词讲解.mp4"}]},{"id":79,"start":79,"end":80,"title":"Carol's shopping list","stage":1,"folder":"Lesson 079-80 Carol's shopping list","videos":[{"file":"Lesson79&80预习.mp4","label":"① 预习","grammar":"","size":1.5,"url":"新概念网课/Lesson 079-80 Carol's shopping list/Lesson79&80预习.mp4"},{"file":"Lesson79语法讲解-have用法.mp4","label":"② 语法：have用法","grammar":"have用法","size":27.7,"url":"新概念网课/Lesson 079-80 Carol's shopping list/Lesson79语法讲解-have用法.mp4"},{"file":"Lesson79课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":34.1,"url":"新概念网课/Lesson 079-80 Carol's shopping list/Lesson79课文讲解.mp4"},{"file":"Lesson80单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":18.5,"url":"新概念网课/Lesson 079-80 Carol's shopping list/Lesson80单词句型讲解.mp4"},{"file":"Lesson79&80知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":7.1,"url":"新概念网课/Lesson 079-80 Carol's shopping list/Lesson79&80知识拓展.mp4"},{"file":"Lesson79单词讲解.mp4","label":"单词讲解","grammar":"","size":24.3,"url":"新概念网课/Lesson 079-80 Carol's shopping list/Lesson79单词讲解.mp4"}]},{"id":81,"start":81,"end":82,"title":"Roast beef and potatoes","stage":1,"folder":"Lesson 081-82 Roast beef and potatoes","videos":[{"file":"Lesson81&82预习.mp4","label":"① 预习","grammar":"","size":1.5,"url":"新概念网课/Lesson 081-82 Roast beef and potatoes/Lesson81&82预习.mp4"},{"file":"Lesson81语法讲解-have用法.mp4","label":"② 语法：have用法","grammar":"have用法","size":14.9,"url":"新概念网课/Lesson 081-82 Roast beef and potatoes/Lesson81语法讲解-have用法.mp4"},{"file":"Lesson81课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":17.0,"url":"新概念网课/Lesson 081-82 Roast beef and potatoes/Lesson81课文讲解.mp4"},{"file":"Lesson82单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":26.6,"url":"新概念网课/Lesson 081-82 Roast beef and potatoes/Lesson82单词句型讲解.mp4"},{"file":"Lesson81&82知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":19.4,"url":"新概念网课/Lesson 081-82 Roast beef and potatoes/Lesson81&82知识拓展.mp4"},{"file":"Lesson81单词讲解.mp4","label":"单词讲解","grammar":"","size":17.5,"url":"新概念网课/Lesson 081-82 Roast beef and potatoes/Lesson81单词讲解.mp4"}]},{"id":83,"start":83,"end":84,"title":"Going on holiday","stage":2,"folder":"Lesson 083-84 Going on holiday","videos":[{"file":"Lesson83&84预习.mp4","label":"① 预习","grammar":"","size":1.1,"url":"新概念网课/Lesson 083-84 Going on holiday/Lesson83&84预习.mp4"},{"file":"Lesson83语法讲解-现在完成时态.mp4","label":"② 语法：现在完成时态","grammar":"现在完成时态","size":62.9,"url":"新概念网课/Lesson 083-84 Going on holiday/Lesson83语法讲解-现在完成时态.mp4"},{"file":"Lesson83课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":25.8,"url":"新概念网课/Lesson 083-84 Going on holiday/Lesson83课文讲解.mp4"},{"file":"Lesson84单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":10.7,"url":"新概念网课/Lesson 083-84 Going on holiday/Lesson84单词句型讲解.mp4"},{"file":"Lesson83&84知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":22.3,"url":"新概念网课/Lesson 083-84 Going on holiday/Lesson83&84知识拓展.mp4"},{"file":"Lesson83单词讲解.mp4","label":"单词讲解","grammar":"","size":10.1,"url":"新概念网课/Lesson 083-84 Going on holiday/Lesson83单词讲解.mp4"}]},{"id":85,"start":85,"end":86,"title":"Paris in the spring","stage":2,"folder":"Lesson 085-86 Paris in the spring","videos":[{"file":"Lesson85&86预习.mp4","label":"① 预习","grammar":"","size":1.3,"url":"新概念网课/Lesson 085-86 Paris in the spring/Lesson85&86预习.mp4"},{"file":"Lesson85语法讲解-现在完成&一般过去时态.mp4","label":"② 语法：现在完成&一般过去时态","grammar":"现在完成&一般过去时态","size":59.2,"url":"新概念网课/Lesson 085-86 Paris in the spring/Lesson85语法讲解-现在完成&一般过去时态.mp4"},{"file":"Lesson85课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":66.2,"url":"新概念网课/Lesson 085-86 Paris in the spring/Lesson85课文讲解.mp4"},{"file":"Lesson86单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":10.8,"url":"新概念网课/Lesson 085-86 Paris in the spring/Lesson86单词句型讲解.mp4"},{"file":"Lesson85&86知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":11.1,"url":"新概念网课/Lesson 085-86 Paris in the spring/Lesson85&86知识拓展.mp4"},{"file":"Lesson85单词讲解.mp4","label":"单词讲解","grammar":"","size":45.6,"url":"新概念网课/Lesson 085-86 Paris in the spring/Lesson85单词讲解.mp4"}]},{"id":87,"start":87,"end":88,"title":"A car crash","stage":2,"folder":"Lesson 087-88 A car crash","videos":[{"file":"Lesson87&88预习.mp4","label":"① 预习","grammar":"","size":1.4,"url":"新概念网课/Lesson 087-88 A car crash/Lesson87&88预习.mp4"},{"file":"Lesson87语法讲解-现在完成时态.mp4","label":"② 语法：现在完成时态","grammar":"现在完成时态","size":30.2,"url":"新概念网课/Lesson 087-88 A car crash/Lesson87语法讲解-现在完成时态.mp4"},{"file":"Lesson87课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":38.4,"url":"新概念网课/Lesson 087-88 A car crash/Lesson87课文讲解.mp4"},{"file":"Lesson88单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":37.3,"url":"新概念网课/Lesson 087-88 A car crash/Lesson88单词句型讲解.mp4"},{"file":"Lesson87&88知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":8.7,"url":"新概念网课/Lesson 087-88 A car crash/Lesson87&88知识拓展.mp4"},{"file":"Lesson87单词讲解.mp4","label":"单词讲解","grammar":"","size":24.5,"url":"新概念网课/Lesson 087-88 A car crash/Lesson87单词讲解.mp4"}]},{"id":89,"start":89,"end":90,"title":"For sale","stage":2,"folder":"Lesson 089-90 For sale","videos":[{"file":"Lesson89&90预习.mp4","label":"① 预习","grammar":"","size":1.4,"url":"新概念网课/Lesson 089-90 For sale/Lesson89&90预习.mp4"},{"file":"Lesson89语法讲解-现在完成时态.mp4","label":"② 语法：现在完成时态","grammar":"现在完成时态","size":54.4,"url":"新概念网课/Lesson 089-90 For sale/Lesson89语法讲解-现在完成时态.mp4"},{"file":"Lesson89课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":52.1,"url":"新概念网课/Lesson 089-90 For sale/Lesson89课文讲解.mp4"},{"file":"Lesson90单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":15.9,"url":"新概念网课/Lesson 089-90 For sale/Lesson90单词句型讲解.mp4"},{"file":"Lesson89&90知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":27.0,"url":"新概念网课/Lesson 089-90 For sale/Lesson89&90知识拓展.mp4"},{"file":"Lesson89单词讲解.mp4","label":"单词讲解","grammar":"","size":75.6,"url":"新概念网课/Lesson 089-90 For sale/Lesson89单词讲解.mp4"}]},{"id":91,"start":91,"end":92,"title":"Poor Ian!","stage":3,"folder":"Lesson 091-92 Poor Ian!","videos":[{"file":"Lesson91&92预习.mp4","label":"① 预习","grammar":"","size":2.2,"url":"新概念网课/Lesson 091-92 Poor Ian!/Lesson91&92预习.mp4"},{"file":"Lesson91语法讲解-一般将来时态.mp4","label":"② 语法：一般将来时态","grammar":"一般将来时态","size":38.6,"url":"新概念网课/Lesson 091-92 Poor Ian!/Lesson91语法讲解-一般将来时态.mp4"},{"file":"Lesson91课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":49.0,"url":"新概念网课/Lesson 091-92 Poor Ian!/Lesson91课文讲解.mp4"},{"file":"Lesson92单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":10.6,"url":"新概念网课/Lesson 091-92 Poor Ian!/Lesson92单词句型讲解.mp4"},{"file":"Lesson91&92知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":7.9,"url":"新概念网课/Lesson 091-92 Poor Ian!/Lesson91&92知识拓展.mp4"},{"file":"Lesson91单词讲解.mp4","label":"单词讲解","grammar":"","size":45.4,"url":"新概念网课/Lesson 091-92 Poor Ian!/Lesson91单词讲解.mp4"}]},{"id":93,"start":93,"end":94,"title":"Our new neighbour","stage":3,"folder":"Lesson 093-94 Our new neighbour","videos":[{"file":"Lesson93&94预习.mp4","label":"① 预习","grammar":"","size":1.7,"url":"新概念网课/Lesson 093-94 Our new neighbour/Lesson93&94预习.mp4"},{"file":"Lesson93语法讲解-句子的种类.mp4","label":"② 语法：句子的种类","grammar":"句子的种类","size":25.4,"url":"新概念网课/Lesson 093-94 Our new neighbour/Lesson93语法讲解-句子的种类.mp4"},{"file":"Lesson93课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":15.5,"url":"新概念网课/Lesson 093-94 Our new neighbour/Lesson93课文讲解.mp4"},{"file":"Lesson94单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":21.6,"url":"新概念网课/Lesson 093-94 Our new neighbour/Lesson94单词句型讲解.mp4"},{"file":"Lesson93&94知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":29.1,"url":"新概念网课/Lesson 093-94 Our new neighbour/Lesson93&94知识拓展.mp4"},{"file":"Lesson93单词讲解.mp4","label":"单词讲解","grammar":"","size":25.8,"url":"新概念网课/Lesson 093-94 Our new neighbour/Lesson93单词讲解.mp4"}]},{"id":95,"start":95,"end":96,"title":"Tickets, please","stage":3,"folder":"Lesson 095-96 Tickets, please","videos":[{"file":"Lesson95&96预习.mp4","label":"① 预习","grammar":"","size":2.0,"url":"新概念网课/Lesson 095-96 Tickets, please/Lesson95&96预习.mp4"},{"file":"Lesson95语法讲解-情态动词had better.mp4","label":"② 语法：情态动词had better","grammar":"情态动词had better","size":43.0,"url":"新概念网课/Lesson 095-96 Tickets, please/Lesson95语法讲解-情态动词had better.mp4"},{"file":"Lesson95课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":51.8,"url":"新概念网课/Lesson 095-96 Tickets, please/Lesson95课文讲解.mp4"},{"file":"Lesson96单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":11.8,"url":"新概念网课/Lesson 095-96 Tickets, please/Lesson96单词句型讲解.mp4"},{"file":"Lesson95&96知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":8.0,"url":"新概念网课/Lesson 095-96 Tickets, please/Lesson95&96知识拓展.mp4"},{"file":"Lesson95单词讲解.mp4","label":"单词讲解","grammar":"","size":29.3,"url":"新概念网课/Lesson 095-96 Tickets, please/Lesson95单词讲解.mp4"}]},{"id":97,"start":97,"end":98,"title":"A small blue case","stage":3,"folder":"Lesson 097-98 A small blue case","videos":[{"file":"Lesson97&98预习.mp4","label":"① 预习","grammar":"","size":2.9,"url":"新概念网课/Lesson 097-98 A small blue case/Lesson97&98预习.mp4"},{"file":"Lesson97语法讲解-物主代词.mp4","label":"② 语法：物主代词","grammar":"物主代词","size":35.7,"url":"新概念网课/Lesson 097-98 A small blue case/Lesson97语法讲解-物主代词.mp4"},{"file":"Lesson97课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":53.0,"url":"新概念网课/Lesson 097-98 A small blue case/Lesson97课文讲解.mp4"},{"file":"Lesson98单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":16.7,"url":"新概念网课/Lesson 097-98 A small blue case/Lesson98单词句型讲解.mp4"},{"file":"Lesson97&98知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":9.3,"url":"新概念网课/Lesson 097-98 A small blue case/Lesson97&98知识拓展.mp4"},{"file":"Lesson97单词讲解.mp4","label":"单词讲解","grammar":"","size":34.3,"url":"新概念网课/Lesson 097-98 A small blue case/Lesson97单词讲解.mp4"}]},{"id":99,"start":99,"end":100,"title":"Ow!","stage":3,"folder":"Lesson 099-100 Ow!","videos":[{"file":"Lesson99&100预习.mp4","label":"① 预习","grammar":"","size":1.6,"url":"新概念网课/Lesson 099-100 Ow!/Lesson99&100预习.mp4"},{"file":"Lesson99语法讲解-宾语从句.mp4","label":"② 语法：宾语从句","grammar":"宾语从句","size":34.1,"url":"新概念网课/Lesson 099-100 Ow!/Lesson99语法讲解-宾语从句.mp4"},{"file":"Lesson99课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":10.3,"url":"新概念网课/Lesson 099-100 Ow!/Lesson99课文讲解.mp4"},{"file":"Lesson100单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":15.8,"url":"新概念网课/Lesson 099-100 Ow!/Lesson100单词句型讲解.mp4"},{"file":"Lesson99&100知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":9.7,"url":"新概念网课/Lesson 099-100 Ow!/Lesson99&100知识拓展.mp4"},{"file":"Lesson99单词讲解.mp4","label":"单词讲解","grammar":"","size":16.0,"url":"新概念网课/Lesson 099-100 Ow!/Lesson99单词讲解.mp4"}]},{"id":101,"start":101,"end":102,"title":"A card from Jimmy","stage":3,"folder":"Lesson 101-102 A card from Jimmy","videos":[{"file":"Lesson101&102预习.mp4","label":"① 预习","grammar":"","size":0.9,"url":"新概念网课/Lesson 101-102 A card from Jimmy/Lesson101&102预习.mp4"},{"file":"Lesson101语法讲解-直接引语间接引语反义疑问句.mp4","label":"② 语法：直接引语间接引语反义疑问句","grammar":"直接引语间接引语反义疑问句","size":84.1,"url":"新概念网课/Lesson 101-102 A card from Jimmy/Lesson101语法讲解-直接引语间接引语反义疑问句.mp4"},{"file":"Lesson101课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":32.6,"url":"新概念网课/Lesson 101-102 A card from Jimmy/Lesson101课文讲解.mp4"},{"file":"Lesson102单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":8.3,"url":"新概念网课/Lesson 101-102 A card from Jimmy/Lesson102单词句型讲解.mp4"},{"file":"Lesson101&102知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":38.4,"url":"新概念网课/Lesson 101-102 A card from Jimmy/Lesson101&102知识拓展.mp4"},{"file":"Lesson101单词讲解.mp4","label":"单词讲解","grammar":"","size":24.4,"url":"新概念网课/Lesson 101-102 A card from Jimmy/Lesson101单词讲解.mp4"}]},{"id":103,"start":103,"end":104,"title":"The French test","stage":3,"folder":"Lesson 103-104 The French test","videos":[{"file":"Lesson103&104预习.mp4","label":"① 预习","grammar":"","size":0.9,"url":"新概念网课/Lesson 103-104 The French test/Lesson103&104预习.mp4"},{"file":"Lesson103语法讲解-too, very, enough.mp4","label":"② 语法：too, very, enough","grammar":"too, very, enough","size":40.7,"url":"新概念网课/Lesson 103-104 The French test/Lesson103语法讲解-too, very, enough.mp4"},{"file":"Lesson103课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":22.2,"url":"新概念网课/Lesson 103-104 The French test/Lesson103课文讲解.mp4"},{"file":"Lesson104单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":18.3,"url":"新概念网课/Lesson 103-104 The French test/Lesson104单词句型讲解.mp4"},{"file":"Lesson103&104知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":9.2,"url":"新概念网课/Lesson 103-104 The French test/Lesson103&104知识拓展.mp4"},{"file":"Lesson103单词讲解.mp4","label":"单词讲解","grammar":"","size":51.2,"url":"新概念网课/Lesson 103-104 The French test/Lesson103单词讲解.mp4"}]},{"id":105,"start":105,"end":106,"title":"Full of mistakes","stage":3,"folder":"Lesson 105-106 Full of mistakes","videos":[{"file":"Lesson105&106预习.mp4","label":"① 预习","grammar":"","size":1.4,"url":"新概念网课/Lesson 105-106 Full of mistakes/Lesson105&106预习.mp4"},{"file":"Lesson105语法讲解-动词不定式.mp4","label":"② 语法：动词不定式","grammar":"动词不定式","size":48.6,"url":"新概念网课/Lesson 105-106 Full of mistakes/Lesson105语法讲解-动词不定式.mp4"},{"file":"Lesson105课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":31.4,"url":"新概念网课/Lesson 105-106 Full of mistakes/Lesson105课文讲解.mp4"},{"file":"Lesson106单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":31.7,"url":"新概念网课/Lesson 105-106 Full of mistakes/Lesson106单词句型讲解.mp4"},{"file":"Lesson105&106知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":10.9,"url":"新概念网课/Lesson 105-106 Full of mistakes/Lesson105&106知识拓展.mp4"},{"file":"Lesson105单词讲解.mp4","label":"单词讲解","grammar":"","size":23.2,"url":"新概念网课/Lesson 105-106 Full of mistakes/Lesson105单词讲解.mp4"}]},{"id":107,"start":107,"end":108,"title":"It's too small","stage":3,"folder":"Lesson 107-108 It's too small","videos":[{"file":"Lesson107&108预习.mp4","label":"① 预习","grammar":"","size":1.5,"url":"新概念网课/Lesson 107-108 It's too small/Lesson107&108预习.mp4"},{"file":"Lesson107语法讲解-比较级&最高级.mp4","label":"② 语法：比较级&最高级","grammar":"比较级&最高级","size":60.8,"url":"新概念网课/Lesson 107-108 It's too small/Lesson107语法讲解-比较级&最高级.mp4"},{"file":"Lesson107课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":48.9,"url":"新概念网课/Lesson 107-108 It's too small/Lesson107课文讲解.mp4"},{"file":"Lesson108单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":23.1,"url":"新概念网课/Lesson 107-108 It's too small/Lesson108单词句型讲解.mp4"},{"file":"Lesson107&108知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":22.2,"url":"新概念网课/Lesson 107-108 It's too small/Lesson107&108知识拓展.mp4"},{"file":"Lesson107单词讲解.mp4","label":"单词讲解","grammar":"","size":20.9,"url":"新概念网课/Lesson 107-108 It's too small/Lesson107单词讲解.mp4"}]},{"id":109,"start":109,"end":110,"title":"A good idea","stage":3,"folder":"Lesson 109-110 A good idea","videos":[{"file":"Lesson109&110预习.mp4","label":"① 预习","grammar":"","size":2.0,"url":"新概念网课/Lesson 109-110 A good idea/Lesson109&110预习.mp4"},{"file":"Lesson109语法讲解-比较级&最高级little&few.mp4","label":"② 语法：比较级&最高级little&few","grammar":"比较级&最高级little&few","size":71.7,"url":"新概念网课/Lesson 109-110 A good idea/Lesson109语法讲解-比较级&最高级little&few.mp4"},{"file":"Lesson109课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":49.1,"url":"新概念网课/Lesson 109-110 A good idea/Lesson109课文讲解.mp4"},{"file":"Lesson110单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":21.6,"url":"新概念网课/Lesson 109-110 A good idea/Lesson110单词句型讲解.mp4"},{"file":"Lesson109&110知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":33.4,"url":"新概念网课/Lesson 109-110 A good idea/Lesson109&110知识拓展.mp4"},{"file":"Lesson109单词讲解.mp4","label":"单词讲解","grammar":"","size":20.6,"url":"新概念网课/Lesson 109-110 A good idea/Lesson109单词讲解.mp4"}]},{"id":111,"start":111,"end":112,"title":"The most expensive model","stage":3,"folder":"Lesson 111-112 The most expensive model","videos":[{"file":"Lesson111&112预习.mp4","label":"① 预习","grammar":"","size":0.8,"url":"新概念网课/Lesson 111-112 The most expensive model/Lesson111&112预习.mp4"},{"file":"Lesson111语法讲解-比较级&最高级.mp4","label":"② 语法：比较级&最高级","grammar":"比较级&最高级","size":55.4,"url":"新概念网课/Lesson 111-112 The most expensive model/Lesson111语法讲解-比较级&最高级.mp4"},{"file":"Lesson111课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":35.5,"url":"新概念网课/Lesson 111-112 The most expensive model/Lesson111课文讲解.mp4"},{"file":"Lesson112单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":16.0,"url":"新概念网课/Lesson 111-112 The most expensive model/Lesson112单词句型讲解.mp4"},{"file":"Lesson111&112知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":5.5,"url":"新概念网课/Lesson 111-112 The most expensive model/Lesson111&112知识拓展.mp4"},{"file":"Lesson111单词讲解.mp4","label":"单词讲解","grammar":"","size":24.3,"url":"新概念网课/Lesson 111-112 The most expensive model/Lesson111单词讲解.mp4"}]},{"id":113,"start":113,"end":114,"title":"Small change","stage":3,"folder":"Lesson 113-114 Small change","videos":[{"file":"Lesson113&114预习.mp4","label":"① 预习","grammar":"","size":1.1,"url":"新概念网课/Lesson 113-114 Small change/Lesson113&114预习.mp4"},{"file":"Lesson113语法讲解-倒装.mp4","label":"② 语法：倒装","grammar":"倒装","size":58.2,"url":"新概念网课/Lesson 113-114 Small change/Lesson113语法讲解-倒装.mp4"},{"file":"Lesson113课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":40.7,"url":"新概念网课/Lesson 113-114 Small change/Lesson113课文讲解.mp4"},{"file":"Lesson114单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":31.7,"url":"新概念网课/Lesson 113-114 Small change/Lesson114单词句型讲解.mp4"},{"file":"Lesson113&114知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":27.7,"url":"新概念网课/Lesson 113-114 Small change/Lesson113&114知识拓展.mp4"},{"file":"Lesson113单词讲解.mp4","label":"单词讲解","grammar":"","size":48.7,"url":"新概念网课/Lesson 113-114 Small change/Lesson113单词讲解.mp4"}]},{"id":115,"start":115,"end":116,"title":"Knock, knock!","stage":3,"folder":"Lesson 115-116 Knock, knock!","videos":[{"file":"Lesson115&116 预习.mp4","label":"① 预习","grammar":"","size":1.6,"url":"新概念网课/Lesson 115-116 Knock, knock!/Lesson115&116 预习.mp4"},{"file":"Lesson115语法讲解-不定代词.mp4","label":"② 语法：不定代词","grammar":"不定代词","size":47.9,"url":"新概念网课/Lesson 115-116 Knock, knock!/Lesson115语法讲解-不定代词.mp4"},{"file":"Lesson115课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":28.9,"url":"新概念网课/Lesson 115-116 Knock, knock!/Lesson115课文讲解.mp4"},{"file":"Lesson116单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":10.2,"url":"新概念网课/Lesson 115-116 Knock, knock!/Lesson116单词句型讲解.mp4"},{"file":"Lesson115&116知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":12.1,"url":"新概念网课/Lesson 115-116 Knock, knock!/Lesson115&116知识拓展.mp4"},{"file":"Lesson115单词讲解.mp4","label":"单词讲解","grammar":"","size":23.8,"url":"新概念网课/Lesson 115-116 Knock, knock!/Lesson115单词讲解.mp4"}]},{"id":117,"start":117,"end":118,"title":"Tommy's breakfast","stage":3,"folder":"Lesson 117-118 Tommy's breakfast","videos":[{"file":"Lesson117&118预习.mp4","label":"① 预习","grammar":"","size":1.6,"url":"新概念网课/Lesson 117-118 Tommy's breakfast/Lesson117&118预习.mp4"},{"file":"Lesson117语法讲解-过去进行时&时间状语从句.mp4","label":"② 语法：过去进行时&时间状语从句","grammar":"过去进行时&时间状语从句","size":65.4,"url":"新概念网课/Lesson 117-118 Tommy's breakfast/Lesson117语法讲解-过去进行时&时间状语从句.mp4"},{"file":"Lesson117课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":53.4,"url":"新概念网课/Lesson 117-118 Tommy's breakfast/Lesson117课文讲解.mp4"},{"file":"Lesson118单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":9.2,"url":"新概念网课/Lesson 117-118 Tommy's breakfast/Lesson118单词句型讲解.mp4"},{"file":"Lesson117&118知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":7.9,"url":"新概念网课/Lesson 117-118 Tommy's breakfast/Lesson117&118知识拓展.mp4"},{"file":"Lesson117单词讲解.mp4","label":"单词讲解","grammar":"","size":7.0,"url":"新概念网课/Lesson 117-118 Tommy's breakfast/Lesson117单词讲解.mp4"}]},{"id":119,"start":119,"end":120,"title":"A true story","stage":3,"folder":"Lesson 119-120 A true story","videos":[{"file":"Lesson119&120预习.mp4","label":"① 预习","grammar":"","size":1.5,"url":"新概念网课/Lesson 119-120 A true story/Lesson119&120预习.mp4"},{"file":"Lesson119语法讲解-过去完成时态.mp4","label":"② 语法：过去完成时态","grammar":"过去完成时态","size":57.7,"url":"新概念网课/Lesson 119-120 A true story/Lesson119语法讲解-过去完成时态.mp4"},{"file":"Lesson119课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":70.1,"url":"新概念网课/Lesson 119-120 A true story/Lesson119课文讲解.mp4"},{"file":"Lesson120单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":24.7,"url":"新概念网课/Lesson 119-120 A true story/Lesson120单词句型讲解.mp4"},{"file":"Lesson119&120知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":17.2,"url":"新概念网课/Lesson 119-120 A true story/Lesson119&120知识拓展.mp4"},{"file":"Lesson119单词讲解.mp4","label":"单词讲解","grammar":"","size":26.6,"url":"新概念网课/Lesson 119-120 A true story/Lesson119单词讲解.mp4"}]},{"id":121,"start":121,"end":122,"title":"The man in a hat","stage":3,"folder":"Lesson 121-122 The man in a hat","videos":[{"file":"Lesson121&122预习.mp4","label":"① 预习","grammar":"","size":2.4,"url":"新概念网课/Lesson 121-122 The man in a hat/Lesson121&122预习.mp4"},{"file":"Lesson121语法讲解-定语从句.mp4","label":"② 语法：定语从句","grammar":"定语从句","size":117.8,"url":"新概念网课/Lesson 121-122 The man in a hat/Lesson121语法讲解-定语从句.mp4"},{"file":"Lesson121课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":15.7,"url":"新概念网课/Lesson 121-122 The man in a hat/Lesson121课文讲解.mp4"},{"file":"Lesson122单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":9.2,"url":"新概念网课/Lesson 121-122 The man in a hat/Lesson122单词句型讲解.mp4"},{"file":"Lesson121&122知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":88.6,"url":"新概念网课/Lesson 121-122 The man in a hat/Lesson121&122知识拓展.mp4"},{"file":"Lesson121单词讲解.mp4","label":"单词讲解","grammar":"","size":21.2,"url":"新概念网课/Lesson 121-122 The man in a hat/Lesson121单词讲解.mp4"}]},{"id":123,"start":123,"end":124,"title":"A trip to Australia","stage":3,"folder":"Lesson 123-124 A trip to Australia","videos":[{"file":"Lesson123&124预习.mp4","label":"① 预习","grammar":"","size":1.8,"url":"新概念网课/Lesson 123-124 A trip to Australia/Lesson123&124预习.mp4"},{"file":"Lesson123语法讲解-感叹句.mp4","label":"② 语法：感叹句","grammar":"感叹句","size":39.8,"url":"新概念网课/Lesson 123-124 A trip to Australia/Lesson123语法讲解-感叹句.mp4"},{"file":"Lesson123课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":63.6,"url":"新概念网课/Lesson 123-124 A trip to Australia/Lesson123课文讲解.mp4"},{"file":"Lesson124单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":10.7,"url":"新概念网课/Lesson 123-124 A trip to Australia/Lesson124单词句型讲解.mp4"},{"file":"Lesson123&124知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":23.8,"url":"新概念网课/Lesson 123-124 A trip to Australia/Lesson123&124知识拓展.mp4"},{"file":"Lesson123单词讲解.mp4","label":"单词讲解","grammar":"","size":35.7,"url":"新概念网课/Lesson 123-124 A trip to Australia/Lesson123单词讲解.mp4"}]},{"id":125,"start":125,"end":126,"title":"Tea for two","stage":3,"folder":"Lesson 125-126 Tea for two","videos":[{"file":"Lesson125&126预习.mp4","label":"① 预习","grammar":"","size":1.3,"url":"新概念网课/Lesson 125-126 Tea for two/Lesson125&126预习.mp4"},{"file":"Lesson125语法讲解-情态动词have to.mp4","label":"② 语法：情态动词have to","grammar":"情态动词have to","size":27.2,"url":"新概念网课/Lesson 125-126 Tea for two/Lesson125语法讲解-情态动词have to.mp4"},{"file":"Lesson125课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":32.1,"url":"新概念网课/Lesson 125-126 Tea for two/Lesson125课文讲解.mp4"},{"file":"Lesson126单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":14.9,"url":"新概念网课/Lesson 125-126 Tea for two/Lesson126单词句型讲解.mp4"},{"file":"Lesson125&126知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":12.6,"url":"新概念网课/Lesson 125-126 Tea for two/Lesson125&126知识拓展.mp4"},{"file":"Lesson125单词讲解.mp4","label":"单词讲解","grammar":"","size":29.8,"url":"新概念网课/Lesson 125-126 Tea for two/Lesson125单词讲解.mp4"}]},{"id":127,"start":127,"end":128,"title":"A famous actress","stage":3,"folder":"Lesson 127-128 A famous actress","videos":[{"file":"Lesson127&128预习.mp4","label":"① 预习","grammar":"","size":1.6,"url":"新概念网课/Lesson 127-128 A famous actress/Lesson127&128预习.mp4"},{"file":"Lesson127语法讲解-情态动词表推测.mp4","label":"② 语法：情态动词表推测","grammar":"情态动词表推测","size":28.8,"url":"新概念网课/Lesson 127-128 A famous actress/Lesson127语法讲解-情态动词表推测.mp4"},{"file":"Lesson127课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":26.2,"url":"新概念网课/Lesson 127-128 A famous actress/Lesson127课文讲解.mp4"},{"file":"Lesson128单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":20.8,"url":"新概念网课/Lesson 127-128 A famous actress/Lesson128单词句型讲解.mp4"},{"file":"Lesson127&128知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":11.0,"url":"新概念网课/Lesson 127-128 A famous actress/Lesson127&128知识拓展.mp4"},{"file":"Lesson127单词讲解.mp4","label":"单词讲解","grammar":"","size":18.6,"url":"新概念网课/Lesson 127-128 A famous actress/Lesson127单词讲解.mp4"}]},{"id":129,"start":129,"end":130,"title":"Seventy miles an hour","stage":3,"folder":"Lesson 129-130 Seventy miles an hour","videos":[{"file":"Lesson129&130预习.mp4","label":"① 预习","grammar":"","size":1.3,"url":"新概念网课/Lesson 129-130 Seventy miles an hour/Lesson129&130预习.mp4"},{"file":"Lesson129语法讲解-情态动词表推测.mp4","label":"② 语法：情态动词表推测","grammar":"情态动词表推测","size":85.4,"url":"新概念网课/Lesson 129-130 Seventy miles an hour/Lesson129语法讲解-情态动词表推测.mp4"},{"file":"Lesson129课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":55.9,"url":"新概念网课/Lesson 129-130 Seventy miles an hour/Lesson129课文讲解.mp4"},{"file":"Lesson130单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":17.8,"url":"新概念网课/Lesson 129-130 Seventy miles an hour/Lesson130单词句型讲解.mp4"},{"file":"Lesson129&130知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":11.2,"url":"新概念网课/Lesson 129-130 Seventy miles an hour/Lesson129&130知识拓展.mp4"},{"file":"Lesson129单词讲解.mp4","label":"单词讲解","grammar":"","size":41.1,"url":"新概念网课/Lesson 129-130 Seventy miles an hour/Lesson129单词讲解.mp4"}]},{"id":131,"start":131,"end":132,"title":"Don't be so sure!","stage":3,"folder":"Lesson 131-132 Don't be so sure!","videos":[{"file":"Lesson131&132预习.mp4","label":"① 预习","grammar":"","size":1.4,"url":"新概念网课/Lesson 131-132 Don't be so sure!/Lesson131&132预习.mp4"},{"file":"Lesson131语法讲解-情态动词表推测.mp4","label":"② 语法：情态动词表推测","grammar":"情态动词表推测","size":15.7,"url":"新概念网课/Lesson 131-132 Don't be so sure!/Lesson131语法讲解-情态动词表推测.mp4"},{"file":"Lesson131课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":38.1,"url":"新概念网课/Lesson 131-132 Don't be so sure!/Lesson131课文讲解.mp4"},{"file":"Lesson131&132知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":33.6,"url":"新概念网课/Lesson 131-132 Don't be so sure!/Lesson131&132知识拓展.mp4"},{"file":"Lesson132课文句型讲解.mp4","label":"Lesson132课文句型讲解","grammar":"","size":8.8,"url":"新概念网课/Lesson 131-132 Don't be so sure!/Lesson132课文句型讲解.mp4"},{"file":"Lesson131单词讲解.mp4","label":"单词讲解","grammar":"","size":7.2,"url":"新概念网课/Lesson 131-132 Don't be so sure!/Lesson131单词讲解.mp4"}]},{"id":133,"start":133,"end":134,"title":"Sensational news!","stage":3,"folder":"Lesson 133-134 Sensational news!","videos":[{"file":"Lesson133&134预习.mp4","label":"① 预习","grammar":"","size":5.1,"url":"新概念网课/Lesson 133-134 Sensational news!/Lesson133&134预习.mp4"},{"file":"Lesson133语法讲解-宾语从句.mp4","label":"② 语法：宾语从句","grammar":"宾语从句","size":48.9,"url":"新概念网课/Lesson 133-134 Sensational news!/Lesson133语法讲解-宾语从句.mp4"},{"file":"Lesson133课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":43.8,"url":"新概念网课/Lesson 133-134 Sensational news!/Lesson133课文讲解.mp4"},{"file":"Lesson134单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":8.0,"url":"新概念网课/Lesson 133-134 Sensational news!/Lesson134单词句型讲解.mp4"},{"file":"Lesson133&134知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":3.1,"url":"新概念网课/Lesson 133-134 Sensational news!/Lesson133&134知识拓展.mp4"},{"file":"Lesson133单词讲解.mp4","label":"单词讲解","grammar":"","size":12.4,"url":"新概念网课/Lesson 133-134 Sensational news!/Lesson133单词讲解.mp4"}]},{"id":135,"start":135,"end":136,"title":"The latest report","stage":3,"folder":"Lesson 135-136 The latest report","videos":[{"file":"Lesson135&136预习.mp4","label":"① 预习","grammar":"","size":3.8,"url":"新概念网课/Lesson 135-136 The latest report/Lesson135&136预习.mp4"},{"file":"Lesson135语法讲解-时态总复习.mp4","label":"② 语法：时态总复习","grammar":"时态总复习","size":94.0,"url":"新概念网课/Lesson 135-136 The latest report/Lesson135语法讲解-时态总复习.mp4"},{"file":"Lesson135课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":29.8,"url":"新概念网课/Lesson 135-136 The latest report/Lesson135课文讲解.mp4"},{"file":"Lesson136单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":5.6,"url":"新概念网课/Lesson 135-136 The latest report/Lesson136单词句型讲解.mp4"},{"file":"Lesson135&136知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":7.3,"url":"新概念网课/Lesson 135-136 The latest report/Lesson135&136知识拓展.mp4"},{"file":"Lesson135单词讲解.mp4","label":"单词讲解","grammar":"","size":22.1,"url":"新概念网课/Lesson 135-136 The latest report/Lesson135单词讲解.mp4"}]},{"id":137,"start":137,"end":138,"title":"A pleasant dream","stage":3,"folder":"Lesson 137-138 A pleasant dream","videos":[{"file":"Lesson137&138预习.mp4","label":"① 预习","grammar":"","size":2.5,"url":"新概念网课/Lesson 137-138 A pleasant dream/Lesson137&138预习.mp4"},{"file":"Lesson137语法讲解-条件状语从句.mp4","label":"② 语法：条件状语从句","grammar":"条件状语从句","size":79.0,"url":"新概念网课/Lesson 137-138 A pleasant dream/Lesson137语法讲解-条件状语从句.mp4"},{"file":"Lesson137课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":31.3,"url":"新概念网课/Lesson 137-138 A pleasant dream/Lesson137课文讲解.mp4"},{"file":"Lesson138单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":16.0,"url":"新概念网课/Lesson 137-138 A pleasant dream/Lesson138单词句型讲解.mp4"},{"file":"Lesson137&138知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":11.7,"url":"新概念网课/Lesson 137-138 A pleasant dream/Lesson137&138知识拓展.mp4"},{"file":"Lesson137单词讲解.mp4","label":"单词讲解","grammar":"","size":16.5,"url":"新概念网课/Lesson 137-138 A pleasant dream/Lesson137单词讲解.mp4"}]},{"id":139,"start":139,"end":140,"title":"Is that you, John？","stage":3,"folder":"Lesson 139-140 Is that you, John？","videos":[{"file":"Lesson139&140预习.mp4","label":"① 预习","grammar":"","size":2.3,"url":"新概念网课/Lesson 139-140 Is that you, John？/Lesson139&140预习.mp4"},{"file":"Lesson139语法讲解-宾语从句.mp4","label":"② 语法：宾语从句","grammar":"宾语从句","size":109.0,"url":"新概念网课/Lesson 139-140 Is that you, John？/Lesson139语法讲解-宾语从句.mp4"},{"file":"Lesson139课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":53.0,"url":"新概念网课/Lesson 139-140 Is that you, John？/Lesson139课文讲解.mp4"},{"file":"Lesson140单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":24.3,"url":"新概念网课/Lesson 139-140 Is that you, John？/Lesson140单词句型讲解.mp4"},{"file":"Lesson139&140知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":11.4,"url":"新概念网课/Lesson 139-140 Is that you, John？/Lesson139&140知识拓展.mp4"},{"file":"Lesson139单词讲解.mp4","label":"单词讲解","grammar":"","size":21.4,"url":"新概念网课/Lesson 139-140 Is that you, John？/Lesson139单词讲解.mp4"}]},{"id":141,"start":141,"end":142,"title":"Sally's first train ride","stage":3,"folder":"Lesson 141-142 Sally's first train ride","videos":[{"file":"Lesson141&142预习.mp4","label":"① 预习","grammar":"","size":1.3,"url":"新概念网课/Lesson 141-142 Sally's first train ride/Lesson141&142预习.mp4"},{"file":"Lesson141语法讲解-被动语态.mp4","label":"② 语法：被动语态","grammar":"被动语态","size":70.7,"url":"新概念网课/Lesson 141-142 Sally's first train ride/Lesson141语法讲解-被动语态.mp4"},{"file":"Lesson141课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":41.8,"url":"新概念网课/Lesson 141-142 Sally's first train ride/Lesson141课文讲解.mp4"},{"file":"Lesson142单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":19.4,"url":"新概念网课/Lesson 141-142 Sally's first train ride/Lesson142单词句型讲解.mp4"},{"file":"Lesson141&142知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":37.6,"url":"新概念网课/Lesson 141-142 Sally's first train ride/Lesson141&142知识拓展.mp4"},{"file":"Lesson141单词讲解.mp4","label":"单词讲解","grammar":"","size":77.1,"url":"新概念网课/Lesson 141-142 Sally's first train ride/Lesson141单词讲解.mp4"}]},{"id":143,"start":143,"end":144,"title":"A walk through the woods","stage":3,"folder":"Lesson 143-144 A walk through the woods","videos":[{"file":"Lesson143&144预习.mp4","label":"① 预习","grammar":"","size":1.4,"url":"新概念网课/Lesson 143-144 A walk through the woods/Lesson143&144预习.mp4"},{"file":"Lesson143语法讲解-被动语态.mp4","label":"② 语法：被动语态","grammar":"被动语态","size":32.9,"url":"新概念网课/Lesson 143-144 A walk through the woods/Lesson143语法讲解-被动语态.mp4"},{"file":"Lesson143课文讲解.mp4","label":"③ 课文讲解","grammar":"","size":50.1,"url":"新概念网课/Lesson 143-144 A walk through the woods/Lesson143课文讲解.mp4"},{"file":"Lesson144单词句型讲解.mp4","label":"④ 单词句型","grammar":"","size":4.6,"url":"新概念网课/Lesson 143-144 A walk through the woods/Lesson144单词句型讲解.mp4"},{"file":"Lesson143&144知识拓展.mp4","label":"⑤ 知识拓展","grammar":"","size":27.2,"url":"新概念网课/Lesson 143-144 A walk through the woods/Lesson143&144知识拓展.mp4"},{"file":"Lesson143单词讲解.mp4","label":"单词讲解","grammar":"","size":50.7,"url":"新概念网课/Lesson 143-144 A walk through the woods/Lesson143单词讲解.mp4"}]}],"g7":[{"label":"Starter","name":"Welcome to junior high","grammar":"名词单复数 / 冠词 / there be / 一般将来时","audios":[{"file":"3页Starter-Get ready-Activity 2.mp3","url":"七上音频/3页Starter-Get ready-Activity 2.mp3"},{"file":"3页Starter-Get ready-Activity 3.mp3","url":"七上音频/3页Starter-Get ready-Activity 3.mp3"},{"file":"5页Starter-Get ready-Activity 10.mp3","url":"七上音频/5页Starter-Get ready-Activity 10.mp3"},{"file":"6页Starter-Know your school-Activity 1.mp3","url":"七上音频/6页Starter-Know your school-Activity 1.mp3"},{"file":"9页Starter-Get to know each other.mp3","url":"七上音频/9页Starter-Get to know each other.mp3"},{"file":"10页Starter-Get to know each other.mp3","url":"七上音频/10页Starter-Get to know each other.mp3"}],"videos":["新外研七上Starter (2).mp4"]},{"label":"Unit 1","name":"A new start","grammar":"代词 Pronouns","audios":[{"file":"17页Unit 1-Understanding ideas-Activity 2.mp3","url":"七上音频/17页Unit 1-Understanding ideas-Activity 2.mp3"},{"file":"20页Unit 1-Understanding ideas-Activity 8.mp3","url":"七上音频/20页Unit 1-Understanding ideas-Activity 8.mp3"},{"file":"21页Unit 1-Developing ideas-Activity 1.mp3","url":"七上音频/21页Unit 1-Developing ideas-Activity 1.mp3"},{"file":"21页Unit 1_Developing ideas _Phonetics in use.mp3","url":"七上音频/21页Unit 1_Developing ideas _Phonetics in use.mp3"},{"file":"22页Unit 1-Developing ideas-Activity 2.mp3","url":"七上音频/22页Unit 1-Developing ideas-Activity 2.mp3"},{"file":"23页Unit 1-Developing ideas-Activity 3.mp3","url":"七上音频/23页Unit 1-Developing ideas-Activity 3.mp3"},{"file":"25页Unit 1-Reading for writing-Activity 2.mp3","url":"七上音频/25页Unit 1-Reading for writing-Activity 2.mp3"}],"videos":["新外研七上Unit1 (2).mp4"]},{"label":"Unit 2","name":"More than fun","grammar":"一般现在时 Simple present","audios":[{"file":"32页Unit 2-Understanding ideas-Activity 2.mp3","url":"七上音频/32页Unit 2-Understanding ideas-Activity 2.mp3"},{"file":"36页Unit 2-Understanding ideas-Activity 8.mp3","url":"七上音频/36页Unit 2-Understanding ideas-Activity 8.mp3"},{"file":"37页Unit 2-Developing ideas-Activity 1.mp3","url":"七上音频/37页Unit 2-Developing ideas-Activity 1.mp3"},{"file":"37页Unit 2_Developing ideas _Phonetics in use.mp3","url":"七上音频/37页Unit 2_Developing ideas _Phonetics in use.mp3"},{"file":"38页Unit 2-Developing ideas-Activity 2.mp3","url":"七上音频/38页Unit 2-Developing ideas-Activity 2.mp3"},{"file":"39页Unit 2-Developing ideas-Activity 3.mp3","url":"七上音频/39页Unit 2-Developing ideas-Activity 3.mp3"},{"file":"40页Unit 2-Reading for writing-Activity 2.mp3","url":"七上音频/40页Unit 2-Reading for writing-Activity 2.mp3"}],"videos":["新外研七上Unit2 (2).mp4"]},{"label":"Unit 3","name":"Family ties","grammar":"物主名词 Possessive nouns","audios":[{"file":"48页Unit 3-Understanding ideas-Activity 2.mp3","url":"七上音频/48页Unit 3-Understanding ideas-Activity 2.mp3"},{"file":"52页Unit 3-Understanding ideas-Activity 8.mp3","url":"七上音频/52页Unit 3-Understanding ideas-Activity 8.mp3"},{"file":"53页Unit 3-Developing ideas-Activity 1.mp3","url":"七上音频/53页Unit 3-Developing ideas-Activity 1.mp3"},{"file":"53页Unit 3_Developing ideas _Phonetics in use.mp3","url":"七上音频/53页Unit 3_Developing ideas _Phonetics in use.mp3"},{"file":"54页Unit 3-Developing ideas-Activity 2.mp3","url":"七上音频/54页Unit 3-Developing ideas-Activity 2.mp3"},{"file":"55页Unit 3-Developing ideas-Activity 3.mp3","url":"七上音频/55页Unit 3-Developing ideas-Activity 3.mp3"},{"file":"56页Unit 3-Reading for writing-Activity 2.mp3","url":"七上音频/56页Unit 3-Reading for writing-Activity 2.mp3"}],"videos":["新外研七上Unit3 (2).mp4"]},{"label":"Unit 4","name":"Time to celebrate","grammar":"频度副词 Adverbs of frequency","audios":[{"file":"64Unit 4-Understanding ideas-Activity 2.mp3","url":"七上音频/64Unit 4-Understanding ideas-Activity 2.mp3"},{"file":"68Unit 4-Understanding ideas-Activity 8.mp3","url":"七上音频/68Unit 4-Understanding ideas-Activity 8.mp3"},{"file":"69Unit 4-Developing ideas-Activity 1.mp3","url":"七上音频/69Unit 4-Developing ideas-Activity 1.mp3"},{"file":"69页Unit 4_Developing ideas _Phonetics in use.mp3","url":"七上音频/69页Unit 4_Developing ideas _Phonetics in use.mp3"},{"file":"70Unit 4-Developing ideas-Activity 2.mp3","url":"七上音频/70Unit 4-Developing ideas-Activity 2.mp3"},{"file":"71Unit 4-Developing ideas-Activity 3.mp3","url":"七上音频/71Unit 4-Developing ideas-Activity 3.mp3"},{"file":"72Unit 4-Reading for writing-Activity 2.mp3","url":"七上音频/72Unit 4-Reading for writing-Activity 2.mp3"}],"videos":["新外研七上Unit4 (2).mp4"]},{"label":"Unit 5","name":"The power of plants","grammar":"一般将来时 Simple future","audios":[{"file":"81Unit 5-Understanding ideas-Activity 2.mp3","url":"七上音频/81Unit 5-Understanding ideas-Activity 2.mp3"},{"file":"84Unit 5-Understanding ideas-Activity 8.mp3","url":"七上音频/84Unit 5-Understanding ideas-Activity 8.mp3"},{"file":"85Unit 5-Developing ideas-Activity 1.mp3","url":"七上音频/85Unit 5-Developing ideas-Activity 1.mp3"},{"file":"85Unit 5_Developing ideas _Phonetics in use.mp3","url":"七上音频/85Unit 5_Developing ideas _Phonetics in use.mp3"},{"file":"86Unit 5-Developing ideas-Activity 2.mp3","url":"七上音频/86Unit 5-Developing ideas-Activity 2.mp3"},{"file":"87Unit 5-Developing ideas-Activity 3.mp3","url":"七上音频/87Unit 5-Developing ideas-Activity 3.mp3"},{"file":"88Unit 5-Reading for writing-Activity 2.mp3","url":"七上音频/88Unit 5-Reading for writing-Activity 2.mp3"}],"videos":["新外研七上Unit5 (2).mp4"]},{"label":"Unit 6","name":"Fantastic friends","grammar":"现在进行时 Present continuous","audios":[{"file":"96Unit 6-Understanding ideas-Activity 2.mp3","url":"七上音频/96Unit 6-Understanding ideas-Activity 2.mp3"},{"file":"101Unit 6-Developing ideas-Activity 1.mp3","url":"七上音频/101Unit 6-Developing ideas-Activity 1.mp3"},{"file":"101Unit 6_Developing ideas _Phonetics in use.mp3","url":"七上音频/101Unit 6_Developing ideas _Phonetics in use.mp3"},{"file":"102Unit 6-Developing ideas-Activity 2.mp3","url":"七上音频/102Unit 6-Developing ideas-Activity 2.mp3"},{"file":"103Unit 6-Developing ideas-Activity 3.mp3","url":"七上音频/103Unit 6-Developing ideas-Activity 3.mp3"},{"file":"104Unit 6-Reading for writing-Activity 2.mp3","url":"七上音频/104Unit 6-Reading for writing-Activity 2.mp3"}],"videos":["新外研七上Unit6 (2).mp4"]},{"label":"附录","name":"词汇表与音标","grammar":"Names / Places / Others","audios":[{"file":"0.mp3","url":"七上音频/0.mp3"},{"file":"1.mp3","url":"七上音频/1.mp3"},{"file":"160页Names.mp3","url":"七上音频/160页Names.mp3"},{"file":"160页Others.mp3","url":"七上音频/160页Others.mp3"},{"file":"160页Places.mp3","url":"七上音频/160页Places.mp3"},{"file":"169页（1）.mp3","url":"七上音频/169页（1）.mp3"},{"file":"170页.mp3","url":"七上音频/170页.mp3"},{"file":"2.mp3","url":"七上音频/2.mp3"},{"file":"3.mp3","url":"七上音频/3.mp3"},{"file":"4.mp3","url":"七上音频/4.mp3"},{"file":"5.mp3","url":"七上音频/5.mp3"},{"file":"6.mp3","url":"七上音频/6.mp3"}],"videos":[]}]};
+
+/* ===== 状态 ===== */
+const KEY='eng-platform-v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');
+S.lessons=S.lessons||[]; S.videos=S.videos||[]; S.verbs=S.verbs||[];
+S.checks=S.checks||[]; S.units=S.units||[]; S.coins=S.coins||0;
+function save(){localStorage.setItem(KEY,JSON.stringify(S));renderAll();}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function ding(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;o.type='sine';g.gain.setValueAtTime(.001,a.currentTime);g.gain.exponentialRampToValueAtTime(.15,a.currentTime+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35);o.start();o.stop(a.currentTime+.36);setTimeout(()=>a.close(),500);}catch(e){}}
+
+/* ===== 导航 ===== */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('view-'+b.dataset.view).classList.add('active');
+  window.scrollTo(0,0);
+});
+
+/* ===== 课程地图 ===== */
+function stageOf(n){return n<=81?1:n<=90?2:3;}
+function renderLessons(filter){
+  filter=filter||'all';
+  const box=document.getElementById('lesson-grid');
+  box.innerHTML=DATA.nce.filter(L=>filter==='all'||L.stage==+filter).map(L=>{
+    const done=S.lessons.includes(L.id);
+    const watched=L.videos.filter(v=>S.videos.includes(v.file)).length;
+    return `<div class="lesson stage${L.stage} ${done?'done':''}" id="les-${L.id}">
+      <div class="lesson-head" onclick="toggleLesson(${L.id})">
+        <div class="num">Lesson ${L.start}–${L.end} ${done?'✅':''}</div>
+        <div class="title">${L.title}</div>
+        <div class="meta">
+          <span class="tag t-${L.stage===1?'green':L.stage===2?'orange':'purple'}">${L.stage===1?'过去时':L.stage===2?'完成时':'拓展'}</span>
+          <span class="muted">${watched}/${L.videos.length} 视频</span>
+          <button class="cache-all-btn" data-lid="${L.id}" onclick="event.stopPropagation();cacheLesson(this,${L.id})">📥 缓存整课</button>
+        </div>
+      </div>
+      <div class="videos"><ul class="vlist">${L.videos.map((v,vi)=>
+        `<li class="${S.videos.includes(v.file)?'played':''}" data-lid="${L.id}" data-vi="${vi}">
+          <span class="vi" onclick="playVideo(this.parentNode)">${S.videos.includes(v.file)?'✅':'▶️'}</span>
+          <span class="vn" onclick="playVideo(this.parentNode)">${v.label}</span>
+          <button class="dl-btn" data-url="${encodeURIComponent(v.url)}" onclick="toggleCache(this)">⬇离线</button>
+        </li>`).join('')}</ul></div>
+    </div>`;
+  }).join('');
+}
+function toggleLesson(id){document.getElementById('les-'+id).classList.toggle('open');}
+document.querySelectorAll('#nce-filters button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nce-filters button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');renderLessons(b.dataset.stage);
+});
+
+/* ===== 播放器 ===== */
+let curVideo=null;
+function playVideo(el){
+  const lid=+el.dataset.lid, vi=+el.dataset.vi;
+  const L=DATA.nce.find(x=>x.id===lid);
+  const v=L.videos[vi];
+  curVideo={file:v.file,lessonId:lid};
+  document.getElementById('modal-title').textContent=v.label;
+  const mv=document.getElementById('modal-video');
+  mv.onerror=()=>{
+    // 视频文件不在本机（如GitHub Pages只有框架、或未缓存且无网）时给友好提示
+    if(navigator.onLine){
+      toast('⚠️ 本机没有这个视频文件。请在「U盘零网络版」或家里电脑上打开，或先联网到有视频的地址。');
+    }else{
+      toast('⚠️ 离线但没缓存这个视频。请先联网点「📥缓存整课」再离线看。');
+    }
+  };
+  mv.src=v.url;
+  document.getElementById('modal').classList.add('show');
+  mv.play().catch(()=>{});
+}
+function closePlayer(){document.getElementById('modal-video').pause();document.getElementById('modal').classList.remove('show');}
+function markWatched(){
+  if(!curVideo)return;
+  if(!S.videos.includes(curVideo.file)){S.videos.push(curVideo.file);S.coins+=10;ding();toast('👏 完成！+10 学币');save();}
+  else toast('这个视频已经记过啦');
+  closePlayer();
+}
+
+/* ===== 七上单元 ===== */
+function renderUnits(){
+  document.getElementById('unit-grid').innerHTML=DATA.g7.map((U,i)=>{
+    const done=S.units.includes(i);
+    return `<div class="unit">
+      <div class="u-label">${U.label}</div>
+      <div class="u-name">${U.name} ${done?'✅':''}</div>
+      <div class="u-grammar">${U.grammar}</div>
+      <div class="res-list">${U.audios.length} 段音频 · ${U.videos.length} 个跟读视频</div>
+      ${U.audios.map(a=>`<div style="display:flex;align-items:center;gap:4px;margin-top:4px">
+        <audio controls preload="none" style="flex:1;height:32px" src="${encodeURIComponent(a.url)}"></audio>
+        <button class="dl-btn" data-url="${encodeURIComponent(a.url)}" onclick="toggleCache(this)">⬇</button>
+      </div>`).join('')}
+      ${U.videos.map(v=>`<div style="margin-top:6px"><button class="btn ghost" style="width:100%;font-size:12px" onclick="openRes('七上音频/七年级单词跟读/${encodeURIComponent(v)}','${v.replace(/'/g,"\\'")}')">▶ ${v.replace(/\.mp4$/,'')}</button></div>`).join('')}
+      <button class="btn ${done?'ghost':'primary'}" style="width:100%;margin-top:8px;font-size:12px" onclick="toggleUnit(${i})">${done?'取消听读打卡':'✅ 听读打卡 +20学币'}</button>
+    </div>`;
+  }).join('');
+}
+function toggleUnit(i){const k=S.units.indexOf(i);if(k>=0){S.units.splice(k,1);}else{S.units.push(i);S.coins+=20;ding();toast('🎧 听读打卡！+20 学币');}save();}
+function openRes(src,name){
+  curVideo=null;
+  document.getElementById('modal-title').textContent=name;
+  document.getElementById('modal-video').src=src;
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('modal-video').play().catch(()=>{});
+}
+
+/* ===== 攻坚表 ===== */
+const VERBS=[['feel','felt','felt'],['see','saw','seen'],['go','went','gone'],['begin','began','begun'],['drive','drove','driven'],['win','won','won'],['take','took','taken'],['wear','wore','worn'],['have','had','had'],['do','did','done'],['say','said','said'],['get','got','got'],['make','made','made'],['know','knew','known'],['think','thought','thought'],['come','came','come'],['give','gave','given'],['find','found','found'],['tell','told','told'],['buy','bought','bought'],['eat','ate','eaten'],['drink','drank','drunk'],['sit','sat','sat'],['stand','stood','stood'],['read','read','read'],['speak','spoke','spoken'],['bring','brought','brought'],['leave','left','left'],['lose','lost','lost'],['put','put','put']];
+const CHECKS=['不规则动词 30 词随机抽测 ≥27 个','能用一般过去时写 3 句（含 2 个不规则动词）','能用现在完成时写 3 句（含 just / already / yet）','能口头讲清 have been to 与 have gone to','时态辨析 10 题 ≥8 对','七上 Starter + Unit1–3 核心词听写 ≥90%'];
+function renderAttack(){
+  document.getElementById('verb-grid').innerHTML=VERBS.map((v,i)=>
+    `<div class="verb-item ${S.verbs.includes(i)?'done':''}" onclick="toggleVerb(${i})">${S.verbs.includes(i)?'✅':''}<b>${v[0]}</b> ${v[1]} ${v[2]}</div>`).join('');
+  document.getElementById('check-list').innerHTML=CHECKS.map((c,i)=>
+    `<li class="${S.checks.includes(i)?'done':''}" onclick="toggleCheck(${i})"><span class="check-box">${S.checks.includes(i)?'✓':''}</span>${c}</li>`).join('');
+}
+function toggleVerb(i){const k=S.verbs.indexOf(i);if(k>=0)S.verbs.splice(k,1);else{S.verbs.push(i);S.coins+=2;}save();}
+function toggleCheck(i){const k=S.checks.indexOf(i);if(k>=0)S.checks.splice(k,1);else{S.checks.push(i);S.coins+=50;ding();toast('🏅 过关！+50 学币');}save();}
+
+/* ===== 今日任务 ===== */
+function renderToday(){
+  const box=document.getElementById('today-list');
+  const nextL=DATA.nce.find(L=>!S.lessons.includes(L.id));
+  const tasks=[
+    {t:'工作日：阳光打卡过 5 个七上核心词 + 3 个不规则动词三态卡',d:'不加时间，换词库即可',done:false},
+    {t:nextL?`新概念：Lesson ${nextL.start}–${nextL.end}（${nextL.title}）`:'新概念 36 课已全部通关',d:nextL?'看预习 + 语法 + 课文 3 个视频，各 10 分钟':'进入复习巩固',done:false},
+    {t:'七上：听读 1 个单元的音频 + 单词跟读视频',d:'盲听 → 跟读 → 复述',done:S.units.length>=7}
+  ];
+  box.innerHTML=tasks.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">
+    <div style="font-weight:600">${x.done?'✅':'⬜'} ${x.t}</div><div class="muted">${x.d}</div></div>`).join('');
+}
+
+/* ===== PWA 离线缓存 ===== */
+let cachedUrls=new Set();
+function initPWA(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').then(()=>{
+      console.log('SW已注册');
+      refreshCacheStatus();
+    }).catch(e=>console.log('SW注册失败',e));
+    navigator.serviceWorker.addEventListener('message',e=>{
+      const d=e.data||{};
+      if(d.type==='CACHED'){
+        try{cachedUrls.add(decodeURIComponent(d.url));}catch(e){cachedUrls.add(d.url);}
+        toast('⬇ 已存到本机，离线也能看');updateDlButtons();updateLessonCacheLabels();
+      }
+      if(d.type==='DELETED'||d.type==='CLEARED'){refreshCacheStatus();toast('已删除离线缓存');}
+      if(d.type==='CACHE_FAIL'){toast('缓存失败：空间不足或网络中断');refreshCacheStatus();}
+      if(d.type==='BATCH_PROGRESS'){toast('⏳ 已缓存 '+d.ok+'/'+d.total+' 个…');}
+      if(d.type==='BATCH_DONE'){toast('✅ 缓存完成 '+d.ok+'/'+d.total+(d.fail?'（'+d.fail+'个失败，多为空间不足）':''));refreshCacheStatus();}
+    });
+  }
+  // 列出已缓存的媒体
+  if(window.caches){
+    caches.open('eng-station-media-v1').then(c=>c.keys()).then(keys=>{
+      keys.forEach(k=>cachedUrls.add(new URL(k.url).pathname.replace(/^\//,'')));
+      updateDlButtons();
+    }).catch(()=>{});
+  }
+  updateNetStatus();
+  window.addEventListener('online',updateNetStatus);
+  window.addEventListener('offline',updateNetStatus);
+}
+function updateNetStatus(){
+  const on=navigator.onLine;
+  const dot=document.getElementById('net-dot');
+  dot.textContent=on?'🟢 在线':'📴 离线';
+  dot.classList.toggle('off',!on);
+  document.getElementById('offline-banner').classList.toggle('show',!on);
+}
+function refreshCacheStatus(){
+  if(!window.caches)return;
+  caches.open('eng-station-media-v1').then(c=>c.keys()).then(keys=>{
+    // 关键修复：Cache key 的 pathname 是 URL 编码的（中文→%XX），必须 decode 后才能和解码的相对路径比对
+    cachedUrls=new Set(keys.map(k=>{
+      try{return decodeURIComponent(new URL(k.url).pathname.replace(/^\//,''));}
+      catch(e){return new URL(k.url).pathname.replace(/^\//,'');}
+    }));
+    updateDlButtons();
+    updateLessonCacheLabels();
+    const el=document.getElementById('cache-info');
+    if(el)el.textContent='已缓存 '+keys.length+' 个媒体文件（视频/音频）';
+  }).catch(()=>{});
+}
+function updateDlButtons(){
+  document.querySelectorAll('.dl-btn').forEach(b=>{
+    const url=decodeURIComponent(b.dataset.url||'');
+    const has=cachedUrls.has(url);
+    b.textContent=has?'✅已存':'⬇离线';
+    b.classList.toggle('cached',has);
+  });
+}
+// 更新每个 lesson 头部的「整课缓存」按钮状态
+function updateLessonCacheLabels(){
+  document.querySelectorAll('.cache-all-btn').forEach(b=>{
+    const lid=+b.dataset.lid;
+    const L=DATA.nce.find(x=>x.id===lid);
+    if(!L)return;
+    const n=L.videos.filter(v=>cachedUrls.has(v.url)).length;
+    b.textContent = n===L.videos.length ? '✅本课已缓存' : (n>0?'📥 已存'+n+'/'+L.videos.length:'📥 缓存整课');
+    b.classList.toggle('cached', n===L.videos.length);
+  });
+}
+function toggleCache(btn){
+  if(!('serviceWorker' in navigator)){toast('当前浏览器不支持离线缓存');return;}
+  const url=decodeURIComponent(btn.dataset.url);
+  if(cachedUrls.has(url)){
+    if(!confirm('删除这个离线缓存？删除后离线将看不了。'))return;
+    btn.classList.add('loading');
+    navigator.serviceWorker.controller?.postMessage({type:'DELETE_MEDIA',url});
+  }else{
+    if(!navigator.onLine){toast('请先联网再缓存');return;}
+    btn.classList.add('loading');btn.textContent='⏳缓存中';
+    navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA',url});
+  }
+}
+function clearAllOffline(){
+  if(!confirm('清空全部离线缓存？框架仍可离线打开，但视频音频需要重新联网缓存。'))return;
+  navigator.serviceWorker.controller?.postMessage({type:'CLEAR_ALL_MEDIA'});
+}
+function cacheThisUnit(idx){
+  if(!navigator.onLine){toast('请先联网');return;}
+  const U=DATA.g7[idx];
+  const urls=[...U.audios.map(a=>a.url),...U.videos.map(v=>'七上音频/七年级单词跟读/'+v)];
+  navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA_BATCH',urls});
+  toast('⏳ 开始缓存本单元 '+urls.length+' 个文件');
+}
+// 缓存一整课的全部视频（离线看网课的核心）
+function cacheLesson(btn,id){
+  if(!navigator.onLine){toast('请先联网再缓存');return;}
+  const L=DATA.nce.find(x=>x.id===id);
+  if(!L)return;
+  const todo=L.videos.map(v=>v.url).filter(u=>!cachedUrls.has(u));
+  if(!todo.length){toast('本课已全部缓存 ✅');return;}
+  const est=Math.round(L.videos.reduce((s,v)=>s+(v.size||25),0)*10)/10;
+  if(!confirm('缓存「Lesson '+L.start+'–'+L.end+'」的 '+todo.length+' 个视频？\n预计占用约 '+est+' MB 空间，缓存后断网也能看。\n\n建议在 Wi-Fi 下操作。'))return;
+  btn.classList.add('loading');btn.textContent='⏳缓存中';
+  navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA_BATCH',urls:todo});
+  toast('⏳ 正在缓存 '+todo.length+' 个视频，可继续使用其他功能');
+}
+// 预缓存「接下来 N 课」——按当前进度自动挑还没学完的课
+function cacheUpcoming(n){
+  if(!navigator.onLine){toast('请先联网');return;}
+  n=n||7;
+  // 找到第一个没学完的课，从它开始往后取 n 课
+  const startIdx=DATA.nce.findIndex(L=>!S.lessons.includes(L.id));
+  const pool=DATA.nce.slice(startIdx<0?0:startIdx, (startIdx<0?0:startIdx)+n);
+  let urls=[];
+  pool.forEach(L=>L.videos.forEach(v=>{if(!cachedUrls.has(v.url))urls.push(v.url);}));
+  if(!urls.length){toast('这些课都已缓存 ✅');return;}
+  let mbSum=0;
+  pool.forEach(L=>L.videos.forEach(v=>{if(!cachedUrls.has(v.url))mbSum+=(v.size||25);}));
+  const est=Math.round(mbSum*10)/10;
+  if(!confirm('预缓存接下来 '+pool.length+' 课共 '+urls.length+' 个视频？\n预计占用约 '+est+' MB（建议预留 1.5GB 以上空间）。\n\n缓存后这些课断网也能完整学习。请在 Wi-Fi 下操作。'))return;
+  navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA_BATCH',urls});
+  toast('⏳ 开始批量缓存 '+urls.length+' 个视频，完成后会提示');
+}
+// 估算全部视频总大小（若 data.json 带 size 字段）
+function totalVideoSizeMB(){
+  let mb=0;
+  DATA.nce.forEach(L=>L.videos.forEach(v=>{mb+=(v.size||25);}));
+  return Math.round(mb);
+}
+
+/* ===== 总渲染 ===== */
+function renderAll(){
+  document.getElementById('coin').textContent='🪙 '+S.coins;
+  const lp=Math.round(S.lessons.length/DATA.nce.length*100);
+  document.getElementById('bar-nce').style.width=lp+'%';
+  document.getElementById('lbl-nce').textContent=`已通关 ${S.lessons.length} / ${DATA.nce.length} 课`;
+  const gp=Math.round(S.units.length/DATA.g7.length*100);
+  document.getElementById('bar-g7').style.width=gp+'%';
+  document.getElementById('lbl-g7').textContent=`已听读 ${S.units.length} / ${DATA.g7.length} 单元`;
+  document.getElementById('s-lesson').textContent=S.lessons.length;
+  document.getElementById('s-video').textContent=S.videos.length;
+  document.getElementById('s-verb').textContent=S.verbs.length;
+  document.getElementById('s-check').textContent=S.checks.length+'/6';
+  ['lesson','video','verb','coin'].forEach(k=>{
+    document.getElementById('p-'+k).textContent=k==='coin'?S.coins:S[k==='lesson'?'lessons':k==='video'?'videos':'verbs'].length;
+  });
+  const badges=[
+    ['🌱','起步','看完第1个视频',S.videos.length>=1],
+    ['📘','课次达人','通关5课',S.lessons.length>=5],
+    ['⚡','攻坚勇士','通关83-90段',S.lessons.filter(id=>id>=83&&id<=90).length>=4],
+    ['🔤','动词能手','30词全过',S.verbs.length>=30],
+    ['🎧','听读之星','7单元全打卡',S.units.length>=7],
+    ['🏆','跃迁完成','6项全过关',S.checks.length>=6]
+  ];
+  document.getElementById('badges').innerHTML=badges.map(b=>
+    `<div style="background:${b[3]?'var(--green-l)':'var(--bg)'};border-radius:10px;padding:10px 14px;text-align:center;opacity:${b[3]?1:.5}">
+      <div style="font-size:24px">${b[0]}</div><b style="font-size:13px">${b[1]}</b><div class="muted" style="font-size:11px">${b[2]}</div></div>`).join('');
+  renderLessons();renderUnits();renderAttack();renderToday();
+  if(typeof updateLessonCacheLabels==='function')updateLessonCacheLabels();
+}
+function exportData(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='英语跃迁站-学习记录.json';a.click();toast('已导出');}
+function resetData(){if(confirm('确定清空全部学习记录？此操作不可恢复。')){S={lessons:[],videos:[],verbs:[],checks:[],units:[],coins:0};save();toast('已清空');}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer();});
+renderAll();
+initPWA();
+</script>
+</body>
+</html>
