@@ -502,7 +502,7 @@ function renderUnits(){
       <div class="u-grammar">${U.grammar}</div>
       <div class="res-list">${U.audios.length} 段音频 · ${U.videos.length} 个跟读视频</div>
       ${U.audios.map(a=>`<div style="display:flex;align-items:center;gap:4px;margin-top:4px">
-        <audio controls preload="none" style="flex:1;height:32px" src="${encodeURIComponent(a.url)}"></audio>
+        <audio controls preload="none" style="flex:1;height:32px" src="${a.url}"></audio>
         <button class="dl-btn" data-url="${encodeURIComponent(a.url)}" onclick="toggleCache(this)">⬇</button>
       </div>`).join('')}
       ${U.videos.map(v=>`<div style="margin-top:6px"><button class="btn ghost" style="width:100%;font-size:12px" onclick="openRes('七上音频/七年级单词跟读/${encodeURIComponent(v)}','${v.replace(/'/g,"\\'")}')">▶ ${v.replace(/\.mp4$/,'')}</button></div>`).join('')}
@@ -615,32 +615,64 @@ function updateLessonCacheLabels(){
     b.classList.toggle('cached', n===L.videos.length);
   });
 }
-function toggleCache(btn){
-  if(!('serviceWorker' in navigator)){toast('当前浏览器不支持离线缓存');return;}
+// 直接用浏览器 Cache API 缓存，不依赖 SW 是否已接管页面
+// （首次打开/换新域名时 SW controller 为 null，postMessage 会静默失败卡在"缓存中"）
+async function doCacheOne(url){
+  const c=await caches.open('eng-station-media-v1');
+  await c.add(url);
+}
+async function doDeleteOne(url){
+  const c=await caches.open('eng-station-media-v1');
+  await c.delete(url);
+}
+async function doCacheBatch(urls){
+  if(!window.caches){toast('当前浏览器不支持离线缓存');return;}
+  if(!navigator.onLine){toast('请先联网再缓存');return;}
+  const c=await caches.open('eng-station-media-v1');
+  let ok=0,fail=0;
+  for(const u of urls){
+    try{ await c.add(u); ok++; }catch(e){ fail++; }
+    if((ok+fail)%3===0 || ok+fail===urls.length) toast('⏳ 已缓存 '+(ok+fail)+'/'+urls.length+' 个…');
+  }
+  refreshCacheStatus();
+  toast('✅ 缓存完成 '+ok+'/'+urls.length+(fail?'（'+fail+'个失败，多为空间不足或网络中断）':''));
+}
+async function toggleCache(btn){
+  if(!window.caches){toast('当前浏览器不支持离线缓存');return;}
   const url=decodeURIComponent(btn.dataset.url);
   if(cachedUrls.has(url)){
     if(!confirm('删除这个离线缓存？删除后离线将看不了。'))return;
     btn.classList.add('loading');
-    navigator.serviceWorker.controller?.postMessage({type:'DELETE_MEDIA',url});
+    try{ await doDeleteOne(url); toast('已删除离线缓存'); }
+    catch(e){ toast('删除失败'); }
+    btn.classList.remove('loading');
+    refreshCacheStatus();
   }else{
     if(!navigator.onLine){toast('请先联网再缓存');return;}
     btn.classList.add('loading');btn.textContent='⏳缓存中';
-    navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA',url});
+    try{ await doCacheOne(url); toast('⬇ 已存到本机，离线也能看'); }
+    catch(e){ toast('缓存失败：空间不足或网络中断'); }
+    btn.classList.remove('loading');
+    refreshCacheStatus();
   }
 }
-function clearAllOffline(){
+async function clearAllOffline(){
   if(!confirm('清空全部离线缓存？框架仍可离线打开，但视频音频需要重新联网缓存。'))return;
-  navigator.serviceWorker.controller?.postMessage({type:'CLEAR_ALL_MEDIA'});
+  if(!window.caches){toast('当前浏览器不支持');return;}
+  await caches.delete('eng-station-media-v1');
+  cachedUrls.clear();
+  updateDlButtons();updateLessonCacheLabels();
+  toast('已清空离线缓存');
 }
-function cacheThisUnit(idx){
+async function cacheThisUnit(idx){
   if(!navigator.onLine){toast('请先联网');return;}
   const U=DATA.g7[idx];
   const urls=[...U.audios.map(a=>a.url),...U.videos.map(v=>'七上音频/七年级单词跟读/'+v)];
-  navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA_BATCH',urls});
   toast('⏳ 开始缓存本单元 '+urls.length+' 个文件');
+  await doCacheBatch(urls);
 }
 // 缓存一整课的全部视频（离线看网课的核心）
-function cacheLesson(btn,id){
+async function cacheLesson(btn,id){
   if(!navigator.onLine){toast('请先联网再缓存');return;}
   const L=DATA.nce.find(x=>x.id===id);
   if(!L)return;
@@ -649,11 +681,13 @@ function cacheLesson(btn,id){
   const est=Math.round(L.videos.reduce((s,v)=>s+(v.size||25),0)*10)/10;
   if(!confirm('缓存「Lesson '+L.start+'–'+L.end+'」的 '+todo.length+' 个视频？\n预计占用约 '+est+' MB 空间，缓存后断网也能看。\n\n建议在 Wi-Fi 下操作。'))return;
   btn.classList.add('loading');btn.textContent='⏳缓存中';
-  navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA_BATCH',urls:todo});
   toast('⏳ 正在缓存 '+todo.length+' 个视频，可继续使用其他功能');
+  await doCacheBatch(todo);
+  btn.classList.remove('loading');
+  refreshCacheStatus();
 }
 // 预缓存「接下来 N 课」——按当前进度自动挑还没学完的课
-function cacheUpcoming(n){
+async function cacheUpcoming(n){
   if(!navigator.onLine){toast('请先联网');return;}
   n=n||7;
   // 找到第一个没学完的课，从它开始往后取 n 课
@@ -666,8 +700,8 @@ function cacheUpcoming(n){
   pool.forEach(L=>L.videos.forEach(v=>{if(!cachedUrls.has(v.url))mbSum+=(v.size||25);}));
   const est=Math.round(mbSum*10)/10;
   if(!confirm('预缓存接下来 '+pool.length+' 课共 '+urls.length+' 个视频？\n预计占用约 '+est+' MB（建议预留 1.5GB 以上空间）。\n\n缓存后这些课断网也能完整学习。请在 Wi-Fi 下操作。'))return;
-  navigator.serviceWorker.controller?.postMessage({type:'CACHE_MEDIA_BATCH',urls});
   toast('⏳ 开始批量缓存 '+urls.length+' 个视频，完成后会提示');
+  await doCacheBatch(urls);
 }
 // 估算全部视频总大小（若 data.json 带 size 字段）
 function totalVideoSizeMB(){
