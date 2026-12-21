@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语跃迁站 · 正在进入</title>
+<style>
+  body{font-family:-apple-system,"PingFang SC",sans-serif;display:flex;align-items:center;justify-content:center;
+       min-height:100vh;margin:0;background:#f0f4ff;color:#334;text-align:center;padding:24px}
+  .box{background:#fff;border-radius:16px;padding:32px 28px;box-shadow:0 8px 30px rgba(60,90,180,.12);max-width:340px}
+  .spin{font-size:34px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  p{line-height:1.7;margin:14px 0 0;font-size:14px}
+  a{color:#3a6bd8}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="spin">🌱</div>
+  <p id="msg">正在连接学习平台，请稍候…</p>
+</div>
+<script>
+  // 固定入口：读取当前隧道地址并跳转。tunnel.txt 由守护脚本在域名变化时自动更新。
+  fetch('tunnel.txt?t=' + Date.now(), {cache:'no-store'})
+    .then(r => r.text())
+    .then(u => {
+      u = (u || '').trim();
+      if (u.indexOf('http') === 0) {
+        location.replace(u);
+      } else {
+        document.getElementById('msg').innerHTML = '连接地址暂未就绪。<br>请稍后重试，或联系家长。';
+      }
+    })
+    .catch(() => {
+      document.getElementById('msg').innerHTML = '网络异常，无法获取地址。<br>请检查网络后重试。';
+    });
+</script>
+</body>
+</html>

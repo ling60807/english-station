@@ -10,8 +10,10 @@ rm -rf "$OUT"; mkdir -p "$OUT/icons"
 
 # 核心框架文件
 for f in index.html data.json sw.js manifest.webmanifest template.html build_data.py serve.py \
+         go.html tunnel.txt \
          离线版使用说明.md 零网络启动-Mac.command 零网络启动-Windows.bat \
-         启动平台.command 启动平台-公网版.command VERSION.txt .gitignore; do
+         启动平台.command 启动平台-公网版.command 公网守护.command qr_gen.swift \
+         VERSION.txt .gitignore; do
   [ -f "$BASE/$f" ] && cp "$BASE/$f" "$OUT/$f"
 done
 cp "$BASE/icons/"*.png "$OUT/icons/" 2>/dev/null
