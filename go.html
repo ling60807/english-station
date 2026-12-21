@@ -15,6 +15,9 @@
   #go{display:none;margin-top:18px;padding:12px 22px;background:#3a6bd8;color:#fff;
      border-radius:10px;text-decoration:none;font-size:16px;font-weight:600}
   #tip{display:none;margin-top:14px;font-size:12px;color:#889;line-height:1.6}
+  #wxguide{display:none;margin-top:16px;padding:14px;background:#fff7e6;border:1px solid #ffd591;
+           border-radius:10px;font-size:13px;color:#7a5b00;line-height:1.8;text-align:left}
+  #wxguide b{color:#d4380d}
 </style>
 </head>
 <body>
@@ -23,30 +26,47 @@
   <p id="msg">正在连接学习平台，请稍候…</p>
   <a id="go" href="#">👉 点击进入学习平台</a>
   <div id="tip">若点不动或提示风险，请点微信右上角「···」<br>选择「在浏览器中打开」。</div>
+  <div id="wxguide">
+    <b>微信里无法直接打开</b><br>
+    微信会拦截外部跳转（提示"已停止访问/无法确认跳转是否安全"），这不是网络问题。<br><br>
+    <b>请这样打开：</b><br>
+    ① 点右上角「···」→「在浏览器中打开」<br>
+    ② 或截图保存二维码，用<b>手机相机 / 系统浏览器</b>扫<br><br>
+    发给别人时请一并附上这句话。
+  </div>
 </div>
 <script>
   // 固定入口：读取当前隧道地址并跳转。tunnel.txt 由守护脚本在域名变化时自动更新。
-  function showManual(u){
+  var isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  function showManual(u, wx){
     var a=document.getElementById('go');
     if(a){ a.href=u; a.style.display='inline-block'; }
-    var t=document.getElementById('tip'); if(t) t.style.display='block';
     var sp=document.getElementById('spin'); if(sp) sp.style.display='none';
-    document.getElementById('msg').textContent='已就绪，请点下方按钮进入：';
+    if(wx){
+      var g=document.getElementById('wxguide'); if(g) g.style.display='block';
+      document.getElementById('msg').textContent='请按下方说明在浏览器中打开：';
+      a.textContent='👉 仍要尝试直接打开';
+    }else{
+      var t=document.getElementById('tip'); if(t) t.style.display='block';
+      document.getElementById('msg').textContent='已就绪，请点下方按钮进入：';
+    }
   }
   fetch('tunnel.txt?t=' + Date.now(), {cache:'no-store'})
     .then(r => r.text())
     .then(u => {
       u = (u || '').trim();
       if (u.indexOf('http') === 0) {
-        showManual(u);
-        // 微信内置浏览器可能屏蔽自动跳转，故先给按钮，再尝试自动跳
-        setTimeout(function(){ try{ location.replace(u); }catch(e){} }, 600);
+        showManual(u, isWeChat);
+        // 微信内置浏览器不自动跳，避免直接撞拦截页；其他浏览器正常自动跳
+        if(!isWeChat){ setTimeout(function(){ try{ location.replace(u); }catch(e){} }, 600); }
       } else {
         document.getElementById('msg').innerHTML = '连接地址暂未就绪。<br>请稍后重试，或联系家长。';
       }
     })
     .catch(() => {
-      document.getElementById('msg').innerHTML = '网络异常，无法获取地址。<br>请检查网络后重试，<br>或点微信右上角「···」选「在浏览器中打开」。';
+      var sp=document.getElementById('spin'); if(sp) sp.style.display='none';
+      var g=document.getElementById('wxguide'); if(g && isWeChat) g.style.display='block';
+      document.getElementById('msg').innerHTML = '网络异常，无法获取地址。<br>请检查网络后重试。';
     });
 </script>
 </body>
