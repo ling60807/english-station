@@ -44,11 +44,12 @@ get_tunnel_url(){
     | grep -v '^https://api\.' | sort -u | head -1
 }
 
-# ---------- 4. 检查隧道是否真的可用 ----------
+# ---------- 4. 检查隧道是否真的可用（必须 HTTP 200，避免 530 错误页误判） ----------
 tunnel_ok(){
-  local u="$1"
+  local u="$1" code
   [ -z "$u" ] && return 1
-  curl -s --max-time 10 -o /dev/null "$u/index.html"
+  code=$(curl -s --max-time 10 -o /dev/null -w "%{http_code}" "$u/index.html")
+  [ "$code" = "200" ]
 }
 
 # ---------- 5. 重建隧道 ----------
@@ -57,13 +58,21 @@ rebuild_tunnel(){
   pkill -x cloudflared 2>/dev/null
   : > "$TLOG"
   "$CF" tunnel --url http://localhost:8123 --protocol http2 --no-autoupdate > "$TLOG" 2>&1 &
-  echo "$STATE.rebuilding" > "$STATE.phase"
+  echo "down" > "$STATE.net"          # 标记：当前处于断线状态
+  echo "$(date +%s)" > "$STATE.lasttry"
+}
+
+# ---------- 6. 系统通知 ----------
+notify(){
+  local title="$1" msg="$2"
+  osascript -e "display notification \"$msg\" with title \"$title\" sound name \"Ping\"" >/dev/null 2>&1
 }
 
 ensure_local
 rm -f "$STATE.phase"
 
 echo "开始守护（每 20 秒检查一次）…"
+echo "公网恢复时会自动弹系统通知。"
 echo ""
 
 while true; do
@@ -73,12 +82,14 @@ while true; do
   if [ -n "$IP_NOW" ] && [ "$IP_NOW" != "$IP_OLD" ]; then
     echo "🔄 检测到局域网 IP 变化：$IP_OLD → $IP_NOW"
     refresh_lan_qr
+    notify "英语跃迁站" "局域网地址已更新：$IP_NOW"
   fi
 
   URL=$(get_tunnel_url)
 
   if tunnel_ok "$URL"; then
     OLD_URL=$(cat "$STATE.url" 2>/dev/null)
+    WAS_DOWN=$(cat "$STATE.net" 2>/dev/null)
     if [ "$URL" != "$OLD_URL" ]; then
       echo "$URL" > "$STATE.url"
       echo "$URL/index.html" > "$URL_FILE"
@@ -86,9 +97,19 @@ while true; do
       echo "✅ 公网已就绪：$URL/index.html"
       echo "   公网二维码已自动更新"
       rm -f "$STATE.phase"
+      # 只有"曾断线"或"域名变化"才通知，避免首次启动误报
+      if [ "$WAS_DOWN" = "down" ] || [ -n "$OLD_URL" ]; then
+        notify "英语跃迁站·公网已恢复" "新地址已生成，二维码已更新，请重新发给孩子"
+      fi
     fi
+    echo "up" > "$STATE.net"
   else
-    rebuild_tunnel
+    # 断线时：每 60 秒才重建一次，避免 Cloudflare 故障期间疯狂重试
+    LAST=$(cat "$STATE.lasttry" 2>/dev/null); LAST=${LAST:-0}
+    NOW=$(date +%s)
+    if [ $((NOW - LAST)) -ge 60 ]; then
+      rebuild_tunnel
+    fi
   fi
 
   sleep 20
