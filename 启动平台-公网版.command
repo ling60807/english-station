@@ -17,7 +17,7 @@ echo "  同一Wi-Fi访问: http://$IP:8123/index.html"
 echo ""
 
 # 2. 公网穿透健康检查（进程在但连接已断时自动重建）
-URL_NOW=$(grep -o 'https://[a-z-]*\.trycloudflare\.com' /tmp/eng-platform-tunnel.log 2>/dev/null | head -1)
+URL_NOW=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/eng-platform-tunnel.log 2>/dev/null | head -1)
 if [ -z "$URL_NOW" ] || ! curl -s --max-time 8 -o /dev/null "$URL_NOW/index.html"; then
   pkill -x cloudflared 2>/dev/null
   : > /tmp/eng-platform-tunnel.log
@@ -26,13 +26,13 @@ if [ -z "$URL_NOW" ] || ! curl -s --max-time 8 -o /dev/null "$URL_NOW/index.html
   sleep 12
 fi
 
-URL=$(grep -o 'https://[a-z-]*\.trycloudflare\.com' /tmp/eng-platform-tunnel.log 2>/dev/null | head -1)
+URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/eng-platform-tunnel.log 2>/dev/null | head -1)
 if [ -n "$URL" ]; then
   echo "✓ 公网地址（蜂窝/微信可用）:"
   echo "  $URL/index.html"
   echo ""
   echo "⚠️  这是临时域名，每次重启会变。用下面的命令随时查看当前地址:"
-  echo "  grep -o 'https://[a-z-]*\\.trycloudflare\\.com' /tmp/eng-platform-tunnel.log | head -1"
+  echo "  grep -o 'https://[a-z0-9-]*\\.trycloudflare\\.com' /tmp/eng-platform-tunnel.log | head -1"
 else
   echo "✗ 公网通道未建立，请检查网络后重跑本脚本"
 fi

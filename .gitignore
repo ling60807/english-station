@@ -16,3 +16,8 @@ __pycache__/
 _test_*.js
 *.log
 扫码访问*.png
+
+# 守护脚本运行时状态（本机生成，不入库）
+.guard_state*
+当前公网地址.txt
+.tunnel.log
