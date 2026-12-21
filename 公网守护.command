@@ -94,12 +94,14 @@ while true; do
       echo "$URL" > "$STATE.url"
       echo "$URL/index.html" > "$URL_FILE"
       swift "$QRGEN" "$URL/index.html" "$QR_PUBLIC" >/dev/null 2>&1
+      # 更新固定入口（GitHub Pages 跳转页），让固定二维码始终跳到新地址
+      "$PY" "$BASE/更新固定地址.py" "$URL/index.html" >/dev/null 2>&1
       echo "✅ 公网已就绪：$URL/index.html"
-      echo "   公网二维码已自动更新"
+      echo "   公网二维码 + 固定入口已自动更新"
       rm -f "$STATE.phase"
       # 只有"曾断线"或"域名变化"才通知，避免首次启动误报
       if [ "$WAS_DOWN" = "down" ] || [ -n "$OLD_URL" ]; then
-        notify "英语跃迁站·公网已恢复" "新地址已生成，二维码已更新，请重新发给孩子"
+        notify "英语跃迁站·公网已恢复" "固定二维码无需更换，直接刷新页面即可"
       fi
     fi
     echo "up" > "$STATE.net"
